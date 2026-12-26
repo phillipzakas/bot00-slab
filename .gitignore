@@ -1,0 +1,6 @@
+__pycache__/
+.venv-chip/
+.DS_Store
+board_role.py
+slab_setup.json
+hardware/wiring*.svg
