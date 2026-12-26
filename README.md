@@ -71,6 +71,8 @@ Try in the left side plate:
 - **Horns:** on the first robot they measured 92.99 mm across both flat arms and 94.30 across the hubs. The gears are drawn for that; half a millimetre more or less only shifts them sideways along their teeth.
 - **Wheel gap:** with the wheel pushed on, measure the gap between the plate and the nearest roller. It is drawn as 2.5 mm; at least 1 mm is needed.
 
+**Before you build:** read [Safety and responsible use](SAFETY.md). It covers batteries, moving parts, children and stairs.
+
 ## You also need
 
 - From the Hiwonder kit: 4 motors in their gear housings, with their leads, 4 wheels with couplings, 8 M3 x 25 screws and 8 nuts, plus 4 M3 x 19 screws with locking nuts for the motors' end tabs. The metal frame is not used
@@ -188,7 +190,7 @@ or `gen_covers.py` (lower body) and run it again: it re-checks that nothing touc
 
 ## License
 
-[MIT](LICENSE). It covers everything here: print files, programs, pictures and this guide.
+[MIT](LICENSE). It covers everything here: print files, programs, pictures and this guide. All of it is shared as is, with no warranty. You are responsible for what you build and how you use it; please read [Safety and responsible use](SAFETY.md).
 
 bot00 is an independent project. The makers of the phones, boards, motors and wheels named here have no part in it.
 
