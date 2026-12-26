@@ -1,7 +1,11 @@
 # bot00
 
-A small robot with a phone for a face. It drives on four mecanum wheels, so it can also slide sideways, and it lifts the phone up to look around and lays it flat to sleep.
-This is a prototype with one question to answer: does a phone that flips up and down work on such a small body?
+**Give AI a body and let it explore and play.**
+
+bot00 is a small robot you can print at home, with a phone for its face, eyes and ears. It moves in any direction, looks up to meet you, and is small enough to hide under a bed.
+In development: tag and hide 'n seek with people and other bot00s, recognizing people by sight or voice, and sharing what each bot00 learns with all of them.
+
+This first prototype tests the body: four mecanum wheels, and a phone that flips up to look around and lies flat to sleep.
 
 Two CyberBrick receiver boards drive it. You steer it from a web page that the robot serves on its own Wi-Fi; it needs no internet and no app. Asleep, the iPhone 17 Pro Max (no case) lies flat on top with its screen up. A gear on each servo turns a
 half gear that raises it; their herringbone teeth, 10 mm wide, run smoothly and keep the pair in line. The cradle hangs on two pins of its own, so the servos' shafts do not carry the phone.
