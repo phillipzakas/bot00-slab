@@ -110,6 +110,20 @@ def hotspot():
     return ap.ifconfig()[0]
 
 
+def brain(web):
+    """With a brain_settings.py on the chip: also join the home Wi-Fi and let bot00's brain steer. Without it nothing changes."""
+    try:
+        import brain_settings as s
+    except ImportError:
+        return
+    from brain_link import run
+    w = network.WLAN(network.STA_IF)
+    w.active(True)
+    w.connect(s.HOME_WIFI, s.HOME_PASSWORD)      # the chip keeps trying by itself
+    print("brain: joining", s.HOME_WIFI)
+    return asyncio.create_task(run(web, s, w.isconnected))
+
+
 async def front():
     from web import Web
     servos = (Servo(cfg.SERVO_LEFT), Servo(cfg.SERVO_RIGHT))
@@ -127,7 +141,9 @@ async def front():
     if cfg.TWO_BOARDS:
         from link import Link
         link = Link(cfg.LINK_PORT)
-    await asyncio.start_server(Web(motion, clock, save).serve, "0.0.0.0", 80)
+    web = Web(motion, clock, save)
+    await asyncio.start_server(web.serve, "0.0.0.0", 80)
+    task = brain(web)                     # kept in a name, or it could be thrown away
     print("bot00 demo ready: Wi-Fi", cfg.WIFI_NAME, " http://%s" % ip)
     last = time.ticks_ms()
     while True:

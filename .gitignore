@@ -4,3 +4,4 @@ __pycache__/
 board_role.py
 slab_setup.json
 hardware/wiring*.svg
+brain_settings.py

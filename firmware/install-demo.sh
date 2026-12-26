@@ -78,7 +78,7 @@ for k in ('main', 'boot'):
 TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT
 if [ "$ROLE" != one ]; then echo "ROLE = \"$ROLE\"" > "$TMP"; "$MP" connect "$PORT" cp "$TMP" :board_role.py >/dev/null; fi
 FILES="demo_config.py link.py motion.py web.py drive.html face.html setup.html main.py"
-if [ "$ROLE" = back ]; then FILES="demo_config.py link.py motion.py main.py"; fi
+if [ "$ROLE" = back ]; then FILES="demo_config.py link.py motion.py main.py"; elif [ -f brain_settings.py ]; then FILES="brain_link.py brain_settings.py $FILES"; fi
 for f in $FILES; do echo "  $f"; "$MP" connect "$PORT" cp "$f" ":$f" >/dev/null; done
 "$MP" connect "$PORT" reset >/dev/null 2>&1 || true
 echo
