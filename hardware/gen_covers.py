@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Removable covers for the Slab. Two looks from one frame, same axes and sizes as gen_slab.py:
+"""Removable covers for bot00. Two looks from one frame, same axes and sizes as gen_slab.py:
   "top":  top cover, hatch and phone lid. Asleep they close to one bone white slab; the frame below stays open.
   "full": the same top, plus a closed dark lower body (front deck with nose, tail, two side panels), as in the first drawing.
 The robot drives and flips without any of them. Run: python gen_covers.py [--picture] [--release]"""

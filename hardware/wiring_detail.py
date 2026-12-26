@@ -1,4 +1,4 @@
-"""Draws wiring_detail.svg: the Slab prototype from above, to scale, with every wire on its route and the length each one needs.
+"""Draws wiring_detail.svg: the bot00 prototype from above, to scale, with every wire on its route and the length each one needs.
 Sizes as in gen_slab.py; sockets read off the owner's photos and Bambu Lab's drawing. Routes are points (x forward, y left, z up) in mm.
 Run: python3 wiring_detail.py, then photograph wiring_detail.svg with Chrome (headless, --window-size=2600,3480 --screenshot=wiring_detail.png)."""
 import math
@@ -73,7 +73,7 @@ over = lambda p: p[max(i for i, q in enumerate(p) if q[2] < 52):] if any(q[2] < 
 
 o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">')
 rect(0, 0, W, H, PAPER, 0)
-text(60, 86, "Slab wiring in detail", 60, a="start", w=700)
+text(60, 86, "bot00 wiring in detail", 60, a="start", w=700)
 text(60, 134, "From above, to scale, the robot's front at the top. Phone, cradle and gears are left out. The numbers match the list below.", 32, DIM, "start")
 
 

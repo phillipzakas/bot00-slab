@@ -1,4 +1,4 @@
-"""Draws wiring.svg: every plug of the Slab prototype, as the boards lie in the robot (connectors up, power plug to the front).
+"""Draws wiring.svg: every plug of the bot00 prototype, as the boards lie in the robot (connectors up, power plug to the front).
 Socket places, plus and minus and the pin order G V S are read off the owner's photos and Bambu Lab's sheet; sockets match firmware/demo_config.py.
 Run: python3 wiring.py, then photograph wiring.svg with Chrome (headless, --window-size=2000,1560 --screenshot=wiring.png)."""
 INK, PAPER, BOARD, SOCK, GOLD, DIM = "#1b1b1d", "#f1ece0", "#1d1e21", "#e9e2cf", "#c9a55a", "#7b766b"
@@ -85,7 +85,7 @@ def panel(ox, name, where, motors, pack, servos):
 
 o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">')
 rect(0, 0, W, H, PAPER, 0)
-text(50, 62, "Slab wiring", 44, a="start", w=700)
+text(50, 62, "bot00 wiring", 44, a="start", w=700)
 text(1950, 58, "Seen from above, the robot's front at the top. Boards lie with their sockets up, chip below. Not to scale.", 25, DIM, "end")
 o.append(f'<path d="M1000,110 V1130 M50,1150 H1950" stroke="#cfc7b4" stroke-width="3" fill="none"/>')
 panel(0, "FRONT board", "lies at the back, on the robot's left", (("Front", "left"), ("Front", "right")), "front one", True)

@@ -1,4 +1,4 @@
-"""Wheels and flip for the Slab demo. No hardware imports: the chip or a test hands in the outputs."""
+"""Wheels and flip for the bot00 demo. No hardware imports: the chip or a test hands in the outputs."""
 import math
 
 WHEELS = ("fl", "fr", "bl", "br")

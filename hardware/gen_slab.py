@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""bot00 Slab, light prototype: an iPhone 17 Pro Max (no case) in an open cradle that flips up, on four mecanum wheels. Sizes in mm.
+"""bot00, light prototype: an iPhone 17 Pro Max (no case) in an open cradle that flips up, on four mecanum wheels. Sizes in mm.
 +x forward, +y left, +z up, floor at z = 0. Two flat side plates, each with a small outside frame for its servo, one ladder-shaped tray, one cradle with four turning arms.
 Battery, board, servo and motor sizes were measured or read off the owner's caliper photos; the wheels were not measured. Print slab_1_left_side first.
 All parts print flat, without supports, in PETG; saved 0.38% larger along the bed.

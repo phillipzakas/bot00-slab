@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Put the Slab demo on a chip over USB. CyberBrick chips already run MicroPython; a Pico 2 W or ESP32-S3 needs it first.
+# Put the bot00 demo on a chip over USB. CyberBrick chips already run MicroPython; a Pico 2 W or ESP32-S3 needs it first.
 #   ./install-demo.sh front       CyberBrick chip for the front board (web page, front wheels, flip servos)
 #   ./install-demo.sh back        CyberBrick chip for the back board (back wheels)
 #   ./install-demo.sh             one Pico 2 W or ESP32-S3 that does everything
@@ -67,7 +67,8 @@ fi
 import os
 f = os.listdir()
 def ours(n):
-    with open(n) as h: return 'Slab demo' in h.read(60)
+    with open(n) as h: top = h.read(60)
+    return 'bot00 demo' in top or 'Slab demo' in top      # the second: its earlier name
 for k in ('main', 'boot'):
     n, old = k + '.py', k + '_before_demo.py'
     if n in f and old not in f and not ours(n):

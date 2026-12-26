@@ -1,4 +1,4 @@
-# bot00 Slab
+# bot00
 
 A small robot with a phone for a face. It drives on four mecanum wheels, so it can also slide sideways, and it lifts the phone up to look around and lays it flat to sleep.
 This is a prototype with one question to answer: does a phone that flips up and down work on such a small body?
@@ -8,7 +8,7 @@ half gear that raises it; their herringbone teeth, 10 mm wide, run smoothly and 
 
 ![Asleep, awake, looking down, the gears close up, and from behind](hardware/gears.png)
 
-**Status: side plates, tray, motors and servos are assembled and fit. The gears, servo frames, cradle and rear hood are only checked on a computer, and nothing has been wired or driven yet.** Battery, board, motor and servo sizes come
+**Status: side plates, tray, motors and servos are assembled and fit. The gears, servo frames, cradle and rear hood are checked on a computer. Wiring and the first drive are next.** Battery, board, motor and servo sizes come
 from caliper photos, a few of them read off the picture; the horns were measured on the assembled frame. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide.
 
 | | Calculated |
@@ -39,6 +39,7 @@ All print files are in the [hardware](hardware/) folder. PETG, 0.2 mm layers, 3 
 
 **Revisions.** The number at the end of a file name (`_R9`) goes up only when that part changes, so parts of one robot can have
 different numbers. The folder holds only the newest of each. Write the number on a print with a marker.
+The files start with `slab` or `cover`: that was this body's working name, kept so that printed parts still match.
 
 | Order | File | What it is |
 |---|---|---|
@@ -183,7 +184,7 @@ or `gen_covers.py` (lower body) and run it again: it re-checks that nothing touc
 
 [MIT](LICENSE). It covers everything here: print files, programs, pictures and this guide.
 
-bot00 Slab is an independent project. The makers of the phones, boards, motors and wheels named here have no part in it.
+bot00 is an independent project. The makers of the phones, boards, motors and wheels named here have no part in it.
 
 ## Contact
 

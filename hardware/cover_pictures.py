@@ -1,4 +1,4 @@
-"""Draws covers.png: what covers the Slab, from above and behind, and the covers lifted off. Run: python cover_pictures.py"""
+"""Draws covers.png: what covers bot00, from above and behind, and the covers lifted off. Run: python cover_pictures.py"""
 import gear_pictures as p, gen_gears as t
 
 p.PARTS = (t.old(), t.new())

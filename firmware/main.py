@@ -1,4 +1,4 @@
-"""Slab demo: drive four mecanum wheels and flip the phone, from a web page the chip serves on its own Wi-Fi.
+"""bot00 demo: drive four mecanum wheels and flip the phone, from a web page the chip serves on its own Wi-Fi.
 Runs on MicroPython on two CyberBrick receiver boards, or on one Pico 2 W or ESP32-S3. Pins are in demo_config.py; build steps in README.md."""
 try:
     import asyncio
@@ -128,7 +128,7 @@ async def front():
         from link import Link
         link = Link(cfg.LINK_PORT)
     await asyncio.start_server(Web(motion, clock, save).serve, "0.0.0.0", 80)
-    print("slab demo ready: Wi-Fi", cfg.WIFI_NAME, " http://%s" % ip)
+    print("bot00 demo ready: Wi-Fi", cfg.WIFI_NAME, " http://%s" % ip)
     last = time.ticks_ms()
     while True:
         now = time.ticks_ms()

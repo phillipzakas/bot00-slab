@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Slab's two-gear flip: the phone lies FACE UP when asleep. Same axes as gen_slab.py, on the printed side plates, tray, motors and servos.
+"""bot00's two-gear flip: the phone lies FACE UP when asleep. Same axes as gen_slab.py, on the printed side plates, tray, motors and servos.
 A gear on each servo horn turns a half gear that carries the cradle. The half gears turn on pins of the new servo frames, so the servos' shafts carry no phone.
 Phone angle: 0 asleep, flat, screen up; 76 awake; 120 looking down. Everything prints without supports, in PETG.
 Run: python gen_gears.py [--picture] [--release]"""

@@ -1,4 +1,4 @@
-"""Pins and settings for the Slab demo.
+"""Pins and settings for the bot00 demo.
 
 Two CyberBrick receiver boards, each with its ESP32-C3 chip and its own 7.4 V pack: the FRONT board runs the web page, the
 front wheels and both flip servos; the BACK board follows it over Wi-Fi and runs the back wheels. The same program also runs
