@@ -12,7 +12,7 @@ half gear that raises it; their herringbone teeth, 10 mm wide, run smoothly and 
 
 ![Asleep, awake, looking down, the gears close up, and from behind](hardware/gears.png)
 
-**Status: side plates, tray, motors and servos are assembled and fit. The gears, servo frames, cradle and rear hood are checked on a computer. Wiring and the first drive are next.** Battery, board, motor and servo sizes come
+**Status: assembled, wired and driving on its four wheels. The flip and the covers are checked on a computer, with their first run coming up.** Battery, board, motor and servo sizes come
 from caliper photos, a few of them read off the picture; the horns were measured on the assembled frame. The wheels are read off photos with a ruler: about 65 mm across and 33 mm wide.
 
 | | Calculated |
