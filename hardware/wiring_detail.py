@@ -57,11 +57,11 @@ def number(x, y, n, f=WINE):
 BAND = {"1": "#7fc4bd", "2": "#f0cf62", "3": "#a9cf7a", "4": "#c3a3dc"}
 mir = lambda p: [(x, -y, z) for x, y, z in p]
 R1 = [(3.4, 26, 32), (0, 26, 47), (0, 22.5, 47), (-47, 22.5, 48), (-47, 22.5, 60), (-50, 37, 68), (-66.2, 37, 69), (-66.2, 34.4, 69)]
-R2 = [(3.4, -24, 32), (.8, -24, 47), (.8, -19.5, 47), (-46, -19.5, 48), (-46, -29, 66), (-48.6, -29, 66), (-48.6, 1.2, 66), (-66.2, 1.2, 69), (-66.2, 2.7, 69)]
-R3 = [(-3.4, 24, 32), (-1.5, 24, 47), (-1.5, 19.5, 47), (-46, 19.5, 48), (-46, 29, 66), (-48.6, 29, 66), (-48.6, -1.2, 66), (-66.2, -1.2, 69), (-66.2, -2.7, 69)]
+R3 = [(-3.4, 24, 32), (-1.5, 24, 47), (-1.5, 19.5, 47), (-46, 19.5, 48), (-46, 29, 66), (-48.6, 29, 66), (-48.6, 1.2, 66), (-66.2, 1.2, 69), (-66.2, 2.7, 69)]
+R2 = [(3.4, -24, 32), (.8, -24, 47), (.8, -19.5, 47), (-46, -19.5, 48), *mir(R3)[4:]]
 R4 = [(-3.4, -26, 32), (-1.5, -26, 47), (-1.5, -22.5, 47), *mir(R1)[3:]]
-R5 = [(1.5, 19, 64), (5, 19, 62), (5, 11, 66), (-35.5, 11, 66), (-35.5, 24, 70), (-61, 24, 81), (-65, 22.7, 86), (-68, 22.7, 86), (-73.6, 22.7, 78)]
-R6 = [(1.5, -19, 64), (5, -19, 62), (5, -8, 66), (-47.6, -8, 72), (-47.6, 11, 76), (-61, 11, 81), (-65, 14.1, 86), (-68, 14.1, 86), (-73.6, 14.1, 78)]
+R5 = [(1.5, 19, 64), (5, 19, 62), (5, 10.3, 66), (-49, 10.3, 74), (-61, 10.8, 81), (-65, 14.1, 86), (-68, 14.1, 86), (-73.6, 14.1, 78)]       # both go to S1
+R6 = [(1.5, -19, 64), (5, -19, 62), (5, -8, 66), (-35.5, -8, 66), (-35.5, -29, 70), (-52, -29, 77), (-61, -25.5, 81), (-65, -22.9, 86), (-68, -22.9, 86), (-73.6, -22.9, 78)]
 R7 = [(1, 0, 38), (-.6, 0, 47), (-.6, -18.5, 47), (-22, -18.5, 48), (-22, -24, 60), (-27, -24, 60), (-27, -17, 60)]
 R8 = [(-5, 0, 38), (-3.4, 0, 47), (-3.4, 18.5, 47), (-37, 18.5, 48), (-37, 23.5, 60), (-42, 23.5, 60), (-42, 17, 60)]
 R9 = [(-27, 17, 60), (-27, 29.5, 62), (-47.4, 29.5, 72), (-47.4, 18.5, 73), (-51, 18.5, 71)]
@@ -77,7 +77,7 @@ text(60, 86, "bot00 wiring in detail", 60, a="start", w=700)
 text(60, 134, "From above, to scale, the robot's front at the top. Phone, cradle and gears are left out. The numbers match the list below.", 32, DIM, "start")
 
 
-def board(cx, top, k, servos, name, big=False):
+def board(cx, top, k, servo, big=False):
     """The board with its power plug at the top; k pixels per mm; cx its middle."""
     q = lambda v: cx + v * k                                                    # to the right of the middle
     v = lambda d: top + d * k                                                   # back from the power-plug edge
@@ -93,7 +93,7 @@ def board(cx, top, k, servos, name, big=False):
             text(q(s * 12.4), v(at) + (14 if big else 9), t, 40 if big else 26, INK if c == SOCK else "#e4dfd2", w=700)
     for b0, names in ((-6.8, ("S4", "S3")), (1.8, ("S2", "S1"))):
         for r, n in enumerate(names):
-            live = servos and r
+            live = servo and n == "S1"
             for i, c in enumerate((BROWN, RED, ORANGE)):
                 rect(q(b0 + 2.54 * i - 1.05), v(17.5 + 2.6 * r - 1.05), 2.1 * k, 2.1 * k, c if live else "#8b8a85", 2)
     return q, v
@@ -136,9 +136,9 @@ def view(cx, motors):
             text(cx, Y(x) + 10, n, 28, DIM); continue
         for s in (1, -1):
             part(x - 5.2, x + 2.8, s * 9.5, s * 17, SOCK, 5)
-        part(x - 4.6, x + 1.6, -4, 4, "#c9c9cc", 4); part(x - 3.4, x + .4, .4, 3.2, INK, 3); text(X(1.5), Y(x + 3.2), n, 24, "#fff", w=700)
-    for s, serv, n in ((1, not motors, "FRONT board"), (-1, False, "BACK board")):
-        board(X(s * 18.5), Y(-53.5), S, serv, n); text(X(s * 18.5), Y(-88), n, 36, INK, w=700)
+        part(x - 4.6, x + 1.6, -4, 4, "#c9c9cc", 4); part(x - 3.4, x + .4, .4, 3.2, INK, 3); text(X(.9), Y(x + 3.2), n, 24, "#fff", w=700)
+    for s, n in ((1, "LEFT board"), (-1, "RIGHT board")):
+        board(X(s * 18.5), Y(-53.5), S, not motors); text(X(s * 18.5), Y(-88), n, 36, INK, w=700)
     for s, n in ((1, "Left"), (-1, "Right")):
         part(-21.7, 1.3, s * 15, s * 42, "none" if motors else "#4a4640", 8, ORANGE, 4)
         if not motors:
@@ -156,11 +156,11 @@ def view(cx, motors):
             number(X(y), Y(x), n)
     else:
         lead(flat(over(R8)), (RED, BLACK)); lead(flat(over(R7)), (RED, BLACK)); twisted(R10, -44); twisted(R9, -41)
-        for p, c in ((R6, 14.1), (R5, 22.7)):
+        for p, c in ((R6, -22.9), (R5, 14.1)):
             lead(flat(p[:-1]), (ORANGE, RED, BROWN))
             for i, col in enumerate((BROWN, RED, ORANGE)):
                 g = 2.54 * (1 - i); line([(X(c) - 8 + 8 * i, Y(-68)), (X(c + g), Y(-70.4)), (X(c + g), Y(-73.9))], col, 6)
-        for (x, y), n in (((5, 15), 5), ((5, -13.5), 6), ((-.6, -13.5), 7), ((-3.4, 13.5), 8), ((-35, 29.5), 9), ((-44, -26), 10)):
+        for (x, y), n in (((5, 15), 5), ((5, -13.5), 6), ((-.6, -13.5), 7), ((-3.4, 13.5), 8), ((-35, 29.5), 9), ((-44.7, -21), 10)):
             number(X(y), Y(x), n)
 
 
@@ -171,27 +171,28 @@ text(1950, 2070, "Red is +, black is −. Red ends on the right of each board's 
 
 # ---- close-ups
 PX = 40
-text(PX + 20, 2240, "FRONT board, close up", 44, a="start", w=700); text(PX + 20, 2284, "Its lettering is upside down from here", 32, DIM, "start")
+text(PX + 20, 2240, "LEFT board, close up", 44, a="start", w=700); text(PX + 20, 2284, "Its lettering is upside down from here", 32, DIM, "start")
 k = 17; bx, by = 640, 2420
 q = lambda a: bx + a * k
 lead([(q(-1.3), by - 100), (q(-1.3), by - 46)], (BLACK,)); lead([(q(1.3), by - 100), (q(1.3), by - 46)], (RED,))
-board(bx, by, k, True, "", True)
+board(bx, by, k, True, True)
 text(q(0), by + 2.4 * k, "power", 34); text(q(-3.6), by + 8.8 * k, "−", 60, "#fff", w=700); text(q(3.6), by + 9 * k, "+", 60, "#fff", w=700)
 text(q(-7), by - 42, "black", 34, INK, "end", 700); text(q(7), by - 42, "red, from switch 9", 34, RED, "start", 700)
 text(q(-17), by + 12.7 * k - 8, "1  front left motor", 36, a="end", w=700); text(q(-17), by + 12.7 * k + 32, "either way round", 32, DIM, "end")
-text(q(17), by + 12.7 * k - 8, "2  front right motor", 36, a="start", w=700); text(q(17), by + 12.7 * k + 32, "either way round", 32, DIM, "start")
+text(q(17), by + 12.7 * k - 8, "3  back left motor", 36, a="start", w=700); text(q(17), by + 12.7 * k + 32, "either way round", 32, DIM, "start")
 text(q(-17), by + 18.8 * k + 12, "empty (lights)", 32, DIM, "end"); text(q(17), by + 18.8 * k + 12, "empty (lights)", 32, DIM, "start")
 for b0, up, dn in ((-6.8, "S4", "S3"), (1.8, "S2", "S1")):
     for i, t in enumerate("GVS"):
         text(q(b0 + 2.54 * i), by + 15.6 * k, t, 32, "#fff", w=700)
     e = -9.2 if b0 < 0 else 9.4
-    text(q(e), by + 17.5 * k + 8, up, 24, "#a9a59a"); text(q(e), by + 20.1 * k + 10, dn, 26, "#ffb35c", w=700)
-for b0, c, xx, t, n in ((-6.8, (BROWN, RED, ORANGE), -9.5, "5  left servo into S3", "end"), (1.8, (BROWN, RED, ORANGE), 9.5, "6  right servo into S1", "start")):
+    text(q(e), by + 17.5 * k + 8, up, 24, "#a9a59a"); text(q(e), by + 20.1 * k + 10, dn, *((26, "#ffb35c", "middle", 700) if dn == "S1" else (24, "#a9a59a")))
+for b0, c, xx, t, n in ((1.8, (BROWN, RED, ORANGE), 9.5, "5  left servo into S1", "start"),):
     for i, col in enumerate(c):
         line([(q(b0 + 2.54 * i), by + 21 * k), (q(b0 + 2.54 * i), by + 33 * k)], PAPER, 16); line([(q(b0 + 2.54 * i), by + 21 * k), (q(b0 + 2.54 * i), by + 33 * k)], col, 9)
     text(q(xx), by + 33 * k + 6, t, 36, a=n, w=700)
 text(bx, by + 36.2 * k, "brown = G, ground;  red = V, 5 volts;  orange = S, signal", 34)
-text(bx, by + 38.8 * k, "BACK board: the same, back left motor (3) on M1, back right (4) on M2, no servos", 32, DIM)
+text(q(-1), by + 33 * k + 6, "S3 works just as well", 32, DIM, "end")
+text(bx, by + 38.8 * k, "RIGHT board: front right motor (2) on M1, back right (4) on M2, servo (6) into S1", 32, DIM)
 
 y0 = 3270
 text(PX + 20, y0, "Motor lead with its Dupont pair", 44, a="start", w=700)
@@ -207,9 +208,9 @@ text(PX + 100, yy + 76, "into M1 / M2", 30, DIM); text(PX + 225, yy - 50, "half 
 
 PX = 1340; y0 = 2240
 text(PX + 20, y0, "Every lead", 44, a="start", w=700); text(PX + 1150, y0, "route needs", 32, DIM, "end")
-rows = [("1", "Front left motor", "FRONT board, M1", R1), ("2", "Front right motor", "FRONT board, M2", R2), ("3", "Back left motor", "BACK board, M1", R3), ("4", "Back right motor", "BACK board, M2", R4),
-        ("5", "Left flip servo", "FRONT board, S3", R5), ("6", "Right flip servo", "FRONT board, S1", R6), ("7", "Front pack", "front switch", R7), ("8", "Rear pack", "rear switch", R8),
-        ("9", "Front switch", "FRONT board, power", R9), ("10", "Rear switch", "BACK board, power", R10)]
+rows = [("1", "Front left motor", "LEFT board, M1", R1), ("2", "Front right motor", "RIGHT board, M1", R2), ("3", "Back left motor", "LEFT board, M2", R3), ("4", "Back right motor", "RIGHT board, M2", R4),
+        ("5", "Left flip servo", "LEFT board, S1", R5), ("6", "Right flip servo", "RIGHT board, S1", R6), ("7", "Front pack", "front switch", R7), ("8", "Rear pack", "rear switch", R8),
+        ("9", "Front switch", "LEFT board, power", R9), ("10", "Rear switch", "RIGHT board, power", R10)]
 for i, (n, a, b, p) in enumerate(rows):
     y = y0 + 64 + 62 * i
     if i % 2 == 0:

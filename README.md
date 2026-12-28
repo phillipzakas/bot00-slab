@@ -80,8 +80,8 @@ Try in the left side plate:
 - 2 MG90S servos that turn 180 degrees (not the continuous kind), with their horns and small screws
 - 10 M3 x 10 screws (6 tray, 4 servo frames), 2 M3 x 20 screws (hinge pins; M3 x 25 with a locking nut on the inside is stronger still), 8 M3 x 8 screws (4 clips, 4 covers), 4 M3 x 6 screws (cradle), 4 thin screws for the horns: 6 to 8 mm long, no thicker than 2.2 mm, 6 zip ties, up to 2.5 mm wide and about 150 mm long, thin felt, double-sided foam tape about 1 mm thick
 
-**No Pico and no other ESP32.** The chip on each CyberBrick board is an ESP32-C3. The front board runs the web page, the front
-wheels and both servos; the back board follows it over Wi-Fi, so no wire joins the two halves.
+**No Pico and no other ESP32.** The chip on each CyberBrick board is an ESP32-C3. Each board looks after its own side of the
+robot: two wheels and one servo. The right board also runs the web page; the left board follows it over Wi-Fi, so no wire joins the two.
 
 **Do not run the boards from four AA cells:** Bambu Lab lists 7.4 to 12.6 V for them, and four AAs give about 6 V or less. **Never join
 the two packs together:** one pack per board. The motors are rated 6 V, so the program never gives them more than 70% of a full pack.
@@ -94,32 +94,34 @@ The same to scale, with every lead on its route and the length it needs:
 
 ![Motor leads, power and servo leads, close-ups and a list of all ten leads](hardware/wiring_detail.png)
 
-Lay both boards on the ribs at the back with their sockets up, the chip below and **the power plug toward the front of the robot**. Then left goes left and right goes right. The FRONT board (front wheels, both servos) is on the robot's left, the BACK board on its right. Push each board 2 mm outward before you tie it, so 8 mm stay free between them: the plugs of two motor leads face each other there.
+Lay both boards on the ribs at the back with their sockets up, the chip below and **the power plug toward the front of the robot**. The LEFT board lies on the robot's left, the RIGHT board on its right. Left and right are the robot's own, seen from above with its front away from you. Push each board 2 mm outward before you tie it, so 8 mm stay free between them: the plugs of two motor leads face each other there.
+
+| Board | Socket | Goes to |
+|---|---|---|
+| LEFT | M1 / M2 | Front left / back left motor |
+| LEFT | S1 (or S3) | Left flip servo: brown on G, red on V, orange on S |
+| LEFT | Power | Front switch, then the front pack |
+| RIGHT | M1 / M2 | Front right / back right motor |
+| RIGHT | S1 (or S3) | Right flip servo, colours as on the left |
+| RIGHT | Power | Rear switch, then the rear pack |
+| Both | S2, S4, D1, D2 | Stay empty |
+
+The two servos turn one phone, so the boards move them together over Wi-Fi: both play the flip a quarter second late by one shared clock, and it waits when the boards lose each other. `python3 firmware/test_boards.py` checks it with two pretend boards on a computer.
+
+**Another way: split the work front and back.** Then one board turns both servos, and the flip is a little quicker (75 instead of 60 degrees a second). The FRONT board lies on the robot's left and the BACK board on its right. The power leads stay as in the pictures; the other plugs change:
 
 | Board | Socket | Goes to |
 |---|---|---|
 | FRONT | M1 / M2 | Front left / front right motor |
-| FRONT | S3 / S1 | Left / right flip servo: brown on G, red on V, orange on S |
-| FRONT | Power | Front switch, then the front pack |
+| FRONT | S3 / S1 | Left / right flip servo |
 | BACK | M1 / M2 | Back left / back right motor |
-| BACK | Power | Rear switch, then the rear pack |
-| Both | S2, S4, D1, D2 | Stay empty |
 
-**Or split the work by side.** Each board then looks after its own side of the robot. The pictures above show the front and back way; the plugs for the other way are:
+Load these with `./install-demo.sh front` and `./install-demo.sh back`. The FRONT board has the web page. Always use a matching pair: right and left, or front and back.
 
-| Board | Socket | Goes to |
-|---|---|---|
-| RIGHT | M1 / M2 | Front right / back right motor |
-| RIGHT | S1 (or S3) | Right flip servo |
-| LEFT | M1 / M2 | Front left / back left motor |
-| LEFT | S1 (or S3) | Left flip servo |
-
-Load these with `./install-demo.sh right` and `./install-demo.sh left`. The RIGHT board has the web page. Always use a matching pair: front and back, or right and left. Left and right are the robot's own, seen from above with its front away from you. The two servos turn one phone, so here the boards move them together over Wi-Fi: both play the flip a quarter second late by one shared clock, a little slower (60 instead of 75 degrees a second), and it waits when the boards lose each other. On the robot this flips the phone up and down. `python3 firmware/test_boards.py` checks it with two pretend boards on a computer.
-
-- **Servos** plug straight onto the pins with their own Dupont plugs. One on each side of the board: Bambu Lab allows 2 A for the servos of one side and 3 A for both sides, and a blocked MG90S takes about 0.7 to 1 A.
+- **Servos** plug straight onto the pins with their own Dupont plugs. With one servo per board there is power to spare; with both on the FRONT board, keep them on opposite sides of it, S3 and S1: Bambu Lab allows 2 A for the servos of one side and 3 A for both sides, and a blocked MG90S takes about 0.7 to 1 A.
 - **Motors** can only be driven from M1 and M2. The black strips under the board hold the chip and carry its signals, which are far too weak for a motor; by the drawing their pins are about 2 mm apart, too close for Dupont plugs.
 - **Motor joints:** the motor's white plug is too big for M1 and M2 (SH1.0). Cut the two 100 mm SH1.0 motor cables in the middle: that gives exactly four leads. Cut each white plug off right behind the plug, so the motor lead stays long. Join the two with a two-pin Dupont pair (sockets on the board's side, pins on the motor's side, a turn of tape so it cannot shake loose), or solder and heat-shrink. Which wire goes to which does not matter: the set-up page can reverse a motor.
-- **Length:** the longest run, front right motor to M2, needs about 140 mm. Motor lead and half cable together give roughly 160 mm (read off photos). Lay all four out before you cut.
+- **Length:** the longest run, front right motor to M1 on the RIGHT board, needs about 140 mm. Motor lead and half cable together give roughly 160 mm (read off photos). Lay all four out before you cut.
 - **Packs:** try the leads to the switches before you tie the packs. The front pack may sit up to 5 mm further forward if its lead needs room; beyond that its rear zip tie misses it.
 - **Do not hold a wheel or the phone still while it is powered.** A motor socket may give 1 A and the whole board 3 A; what these motors take when blocked has not been measured.
 
@@ -132,7 +134,7 @@ First power, in this order:
 
 ## Build
 
-1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware && ./install-demo.sh front`. Then the other: `./install-demo.sh back`. Mark them. (Split by side: `right` and `left`.) The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
+1. **Chips first.** With the battery off, plug one chip into the computer: `cd firmware && ./install-demo.sh right`. Then the other: `./install-demo.sh left`. Mark them. (Split front and back: `front` and `back`.) The script first copies what is on the chip to `~/.bot00`, and `./install-demo.sh --restore` puts Bambu Lab's program back.
 2. Bolt two motors inside each side plate, long ends toward the middle. Leave the servos out for now: they would cover the two middle screws of the next step.
 3. Screw the tray onto the six blocks: it is what joins the two sides ([picture](hardware/frame.png)), so tighten all six M3 x 10 screws well, not longer ones: the motors are right below. The tray's two square posts go in front ([picture](hardware/tray_mount.png)). Start with the two middle screws. They sit just under the servo shelf, so use a thin driver, 4 mm or less, and tilt its handle about 10 degrees toward the middle of the robot. Stand the two packs on edge under its spine, end to end, and tie each one with two zip ties through the slots, snug but without denting it. Then the switches and boards ([picture](hardware/electronics_mount.png)): stick both switches on top with foam tape, since the small slots lie underneath them, and stand the boards at the back on their three ribs, each with one zip tie through the rear slots and a thin strip of foam tape between chip and ribs. The outer slots further forward are blocked by the side plates.
 4. Now push each servo in from inside, horn off, shaft outward. Screw on its outside frame, **the one with the hinge pin**, and its two small screws before you fit the second servo. Already built with the plain frames? Undo those four screws on one side, swap the frame, then do the other side.

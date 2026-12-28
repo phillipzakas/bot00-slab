@@ -26,7 +26,7 @@ def dot(x, y, r, f, s="none"):
     o.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="{f}" stroke="{s}" stroke-width="3"/>')
 
 
-def panel(ox, name, where, motors, pack, servos):
+def panel(ox, name, where, motors, pack, servo):
     cx = ox + 500; L, T, B, K = cx - 230, 470, 460, 440                      # the board: left, top, width, height
     text(cx, 150, name, 38, w=700); text(cx, 186, where, 24, DIM)
     # pack, switch, power
@@ -62,7 +62,7 @@ def panel(ox, name, where, motors, pack, servos):
         for i, q in enumerate("GVS"):
             text(x0 + 14 + 40 * i, T + 246, q, 22, "#fff", w=700)
         for r, n in enumerate(names):
-            live = servos and r == 1; y = T + 258 + 40 * r
+            live = n == "S1"; y = T + 258 + 40 * r
             rect(x0 - 6, y - 2, 120, 36, "#3a3b40", 4, ORANGE if live else "none", 3)
             for i, c in enumerate((BROWN, RED, ORANGE)):
                 rect(x0 + 4 + 40 * i, y + 6, 20, 20, c if live else "#8b8a85", 3)
@@ -71,16 +71,14 @@ def panel(ox, name, where, motors, pack, servos):
             else:
                 text(x0 - 26 if x0 < cx else x0 + 138, y + 24, n, 24, "#ffb35c", w=700)
     text(cx, T + 190, name.split(" ")[0] + " board", 24, "#fff", w=700)
-    if servos:
-        for x0, sx, n, k in ((cx - 148, ox + 210, "Left", "S3"), (cx + 42, ox + 790, "Right", "S1")):
-            for i, c in enumerate((BROWN, RED, ORANGE)):
-                px = x0 + 14 + 40 * i; yy = 962 + (14 * i if sx < cx else 14 * (2 - i))
-                wire([(px, T + 328), (px, yy), (sx - 14 + 14 * i, yy), (sx - 14 + 14 * i, 1030)], c, 6, PAPER)
-            rect(sx - 110, 1026, 220, 84, "#4a4640", 10); text(sx, 1062, f"{n} flip servo", 24, "#fff", w=700); text(sx, 1093, f"MG90S, into {k}", 22, "#e7dfcd")
-        text(cx, 1046, "orange = S, signal", 23, "#b8620a", w=700); text(cx, 1076, "red = V, 5 volts", 23, RED, w=700); text(cx, 1106, "brown = G, ground", 23, BROWN, w=700)
-    else:
-        text(cx, 1000, "S1 to S4 stay empty", 24, DIM); text(cx, 1052, "No wire to the other board: they talk over Wi-Fi.", 26, INK, w=700)
-        text(cx, 1086, "Never join the two packs, or one pack to both boards.", 24, WINE, w=700)
+    sx = ox + 790
+    for i, c in enumerate((BROWN, RED, ORANGE)):
+        px = cx + 56 + 40 * i; yy = 962 + 14 * (2 - i)
+        wire([(px, T + 328), (px, yy), (sx - 14 + 14 * i, yy), (sx - 14 + 14 * i, 1030)], c, 6, PAPER)
+    rect(sx - 110, 1026, 220, 84, "#4a4640", 10); text(sx, 1062, f"{servo} flip servo", 24, "#fff", w=700); text(sx, 1093, "MG90S, into S1", 22, "#e7dfcd")
+    for i, (t, c) in enumerate((("orange = S, signal", "#b8620a"), ("red = V, 5 volts", RED), ("brown = G, ground", BROWN))):
+        text(ox + 640, 1046 + 30 * i, t, 23, c, "end", 700)
+    text(ox + 90, 1046, "S3 works just as well as S1.", 22, DIM, "start"); text(ox + 90, 1076, "S2 and S4 stay empty.", 22, DIM, "start")
 
 
 o.append(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" width="{W}" height="{H}" font-family="Helvetica Neue, Helvetica, Arial, sans-serif">')
@@ -88,8 +86,8 @@ rect(0, 0, W, H, PAPER, 0)
 text(50, 62, "bot00 wiring", 44, a="start", w=700)
 text(1950, 58, "Seen from above, the robot's front at the top. Boards lie with their sockets up, chip below. Not to scale.", 25, DIM, "end")
 o.append(f'<path d="M1000,110 V1130 M50,1150 H1950" stroke="#cfc7b4" stroke-width="3" fill="none"/>')
-panel(0, "FRONT board", "lies at the back, on the robot's left", (("Front", "left"), ("Front", "right")), "front one", True)
-panel(1000, "BACK board", "lies at the back, on the robot's right", (("Back", "left"), ("Back", "right")), "rear one", False)
+panel(0, "LEFT board", "lies at the back, on the robot's left", (("Front", "left"), ("Back", "left")), "front one", "Left")
+panel(1000, "RIGHT board", "lies at the back, on the robot's right", (("Front", "right"), ("Back", "right")), "rear one", "Right")
 
 # notes
 y = 1200
@@ -99,7 +97,7 @@ for c, t in ((WINE, "Joint: a two-pin Dupont pair, sockets on the board's side, 
              (ORANGE, "Servo plugs: the row farthest from the power plug; red in the middle, orange toward the robot's right."),
              ("#5d5b55", "D1 and D2 are for lights and stay empty. Do not put a motor there."),
              (DIM, "The lettering on the boards is upside down when you look from behind the robot."),
-             (PACK, "The phone is not wired to anything.")):
+             (PACK, "No wire joins the two boards, or the phone: they talk over Wi-Fi. Never join the two packs.")):
     rect(50, y - 20, 26, 26, c, 5); text(92, y + 2, t, 24, a="start"); y += 48
 
 # where things sit, front at the top: 2 px per mm
@@ -122,7 +120,7 @@ def tag(v, u, t, side, ty):
     a = X(u); b = 1390 if side < 0 else 1730
     o.append(f'<path d="M{a},{Y(v)} L{b},{ty - 7}" stroke="{WINE}" stroke-width="2" fill="none"/>'); dot(a, Y(v), 4, WINE)
     text(b - 8 if side < 0 else b + 8, ty, t, 22, a="end" if side < 0 else "start")
-tag(25, 0, "front pack", 1, 1260); tag(-27, -10, "front switch", 1, 1330); tag(-42, -10, "rear switch", 1, 1400); tag(-68, -16, "BACK board", 1, 1500)
-tag(40, 25, "motor", -1, 1260); tag(-5, 30, "flip servo", -1, 1330); tag(-52, 0, "rear pack", -1, 1430); tag(-68, 16, "FRONT board", -1, 1510)
+tag(25, 0, "front pack", 1, 1260); tag(-27, -10, "front switch", 1, 1330); tag(-42, -10, "rear switch", 1, 1400); tag(-68, -16, "RIGHT board", 1, 1500)
+tag(40, 25, "motor", -1, 1260); tag(-5, 30, "flip servo", -1, 1330); tag(-52, 0, "rear pack", -1, 1430); tag(-68, 16, "LEFT board", -1, 1510)
 o.append("</svg>")
 open("wiring.svg", "w").write("\n".join(o))
