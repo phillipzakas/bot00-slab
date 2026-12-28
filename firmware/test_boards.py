@@ -51,6 +51,18 @@ if len(sys.argv) > 1:                                   # one pretend board
     sys.platform = real
     import link
     link.LEADER = "127.0.0.1"
+    import random                                       # as measured between two real boards: messages come in bunches, up to 90 ms late
+    read, until = link.Link._read, [0.0]
+
+    def late(self):
+        now = time.monotonic()
+        if now < until[0]:
+            return None
+        if random.random() < .15:
+            until[0] = now + random.uniform(.03, .09)
+        return read(self)
+
+    link.Link._read = late
     here = os.path.dirname(os.path.abspath(__file__))
     os.chdir(here)
     src = open("main.py").read().replace('"slab_setup.json"', '"/dev/null"')
@@ -114,10 +126,10 @@ try:
     assert not any(pins(r).get(k) for r in boards for k in (4, 5, 6, 7)), "no orders: all four stop"
     print("  ok  wheels: both boards, forward, sideways, stop")
 
-    t0 = time.time(); ask("/flip?a=76"); time.sleep(4)
+    t0 = time.time(); ask("/flip?a=76"); time.sleep(5)
     assert ask("/state")["angle"] == 76
-    off = [abs(at("right", t0 + i / 50) + at("left", t0 + i / 50) - 3000) / 11.1 / 1.25 for i in range(10, 190)]
-    assert max(off) < 6 and off[-1] < .3, max(off)
+    off = [abs(at("right", t0 + i / 50) + at("left", t0 + i / 50) - 3000) / 11.1 / 1.25 for i in range(10, 240)]
+    assert max(off) < 5 and off[-1] < .3, max(off)
     assert pins("right")[1] == pins("right")[3], "S1 and S3 carry the same signal"
     print("  ok  flip: both servos together, never more than %.1f degrees of phone apart" % max(off))
 
@@ -129,7 +141,7 @@ try:
     assert not pins("right").get(4) and not pins("right").get(6), "no wheels with one board missing"
     boards["left"].send_signal(signal.SIGCONT); time.sleep(1.5)
     assert ask("/state")["whole"]
-    ask("/flip?a=0"); time.sleep(6)
+    ask("/flip?a=0"); time.sleep(7)
     assert ask("/state")["angle"] == 0 and pins("right")[3] == 0 and pins("left")[3] == 0
     print("  ok  a board lost in mid-flip: the other waits within %.1f degrees of it, then both go on and let go lying down" % stuck)
 

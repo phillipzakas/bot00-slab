@@ -67,9 +67,7 @@ class Link:
         v = unpack(g[0]) if g else None
         if v:
             self.last, self.heard = v, t
-        self.n += 1
-        if self.n % 2 == 0:
-            self._send(self.hello + bytes([self.last[3]]))
+        self._send(self.hello + bytes([self.last[3]]))
         return self.last[:3]
 
     def alive(self, t, ms):
