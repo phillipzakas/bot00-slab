@@ -126,10 +126,31 @@ def brain(web):
         return
     from brain_link import run
     w = network.WLAN(network.STA_IF)
-    w.active(True)
-    w.connect(s.HOME_WIFI, s.HOME_PASSWORD)      # the chip keeps trying by itself
-    print("brain: joining", s.HOME_WIFI)
-    return asyncio.create_task(run(web, s, w.isconnected))
+
+    async def home():
+        """Looks for the home Wi-Fi now and then, and only while the robot lies still: each look takes the radio away from the other board."""
+        wait = 0
+        while True:
+            m = web.m
+            if w.isconnected():
+                wait = 10
+            elif wait <= 0 and not (m.live or m.show or any(m.want.values()) or m.angle > cfg.ASLEEP + 10):
+                try:
+                    w.active(True)
+                    w.config(reconnects=0)       # one try each time, not one after the other
+                    w.disconnect()
+                except (OSError, ValueError):
+                    pass
+                try:
+                    w.connect(s.HOME_WIFI, s.HOME_PASSWORD)
+                    print("brain: looking for the home Wi-Fi")
+                except OSError as e:             # never let this stop the robot's own controls
+                    print("brain: Wi-Fi", e)
+                wait = 30
+            wait -= 1
+            await asyncio.sleep(1)
+
+    return asyncio.create_task(home()), asyncio.create_task(run(web, s, w.isconnected))
 
 
 async def lead():
