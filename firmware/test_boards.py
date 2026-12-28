@@ -150,6 +150,7 @@ try:
     assert ask("/low?s=0&d=3")["set"]["low"] == [3, 0]; time.sleep(.6)
     assert abs(pins("left")[3] - before) <= 1, "the setting for lying down changes nothing awake"
     assert ask("/low?s=0&d=-3")["set"]["low"] == [0, 0]
+    assert ask("/low?s=2&d=-5")["set"]["low"] == [-5, -5] and ask("/low?s=2&d=5")["set"]["low"] == [0, 0]
     print("  ok  the setting for lying down arrives from the page")
 
     ask("/flip?a=0"); time.sleep(.6)

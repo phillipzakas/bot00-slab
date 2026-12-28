@@ -87,9 +87,12 @@ class Motion:
         self.set_up["trim"][side] = clamp(self.set_up["trim"][side] + d, -20, 20)
         self.flip(self.goal)
 
-    def trim_low(self, side, d):
-        """No two servos turn equally far for the same signal: matched awake, they can still disagree lying down."""
-        self.set_up["low"][side] = clamp(self.set_up["low"][side] + d, -15, 15)
+    def trim_low(self, sides, d):
+        """No two servos turn equally far for the same signal: right when awake, they can still stop too high or push too low lying down."""
+        low = self.set_up["low"]
+        d = clamp(d, max(-40 - low[s] for s in sides), min(15 - low[s] for s in sides))       # both sides move by the same amount or not at all
+        for s in sides:
+            low[s] += d
         self.flip(self.goal)
 
     def swap_servos(self):
@@ -137,7 +140,7 @@ class Motion:
             self.speed = fast if abs(gap) > .05 else 0.0
             self.angle = goal if abs(gap) <= fast * dt else self.angle + math.copysign(fast * dt, gap)
             self.rest = self.rest + dt if self.angle == self.goal else 0.0
-            if self.angle <= self.reach()[0] and self.rest > 0.6:           # lying down it needs no strength: let go
+            if self.angle <= self.reach()[0] and self.rest > 0.2:           # lying down it needs no strength: let go
                 self.live = False
             for side in (0, 1):
                 self.servo(side, self.pulse(side) if self.live else None)

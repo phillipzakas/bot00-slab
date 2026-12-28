@@ -44,7 +44,7 @@ flat = turned([s[1][0] for s in seen if s[1][0]][-1], 0)
 assert abs((flat - down) - 150) < .5 and abs((flat - awake) - 95) < .5, "20 on 25 teeth: 120 degrees of phone are 150 of servo"
 assert servos == {0: None, 1: None} and m.angle == 0, "asleep it lets go"
 
-for low in ((5, 0), (-6, 3), (15, -15), (0, 0)):         # matched awake, corrected lying down, never into a limit
+for low in ((5, 0), (-6, 3), (15, -15), (-20, -18), (-40, -40), (0, 0)):         # matched awake, corrected lying down, never into a limit
     m = Motion(c, wheels.__setitem__, servos.__setitem__, {"trim": [2, 2], "low": list(low)})
     far = c.US_REACH / c.US_PER_DEG
     for angle in (c.AWAKE, c.UPRIGHT, 38.0, m.reach()[0]):
@@ -52,7 +52,17 @@ for low in ((5, 0), (-6, 3), (15, -15), (0, 0)):         # matched awake, correc
         for side in (0, 1):
             want = (MID - angle) * c.GEAR + 2 + low[side] * max(0, (c.AWAKE - angle) / c.AWAKE)
             assert abs(turned(m.pulse(side), side) - want) < .2 and want < far + .2, (low, angle, side, want)
+    m.angle = c.AWAKE
+    m.flip(c.ASLEEP)
+    seen = run(m, 4)
+    assert all(b[0] <= a[0] for a, b in zip(seen, seen[1:])) and servos == {0: None, 1: None}, "goes down in one go, then lets go"
     print("lying down", low, "phone goes down to %.1f degrees" % m.reach()[0])
+
+m = new()
+m.trim_low((0, 1), -5)
+m.trim_low((0,), 3)
+m.trim_low((0, 1), -100)
+assert m.set_up["low"] == [-37, -40], "both sides keep their difference"
 
 for trim in ((9, -9), (-9, 9), (20, -20), (3, 0)):      # trims must never drive one servo into its limit while the other goes on
     m = new(trim)

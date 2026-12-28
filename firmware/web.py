@@ -39,7 +39,7 @@ class Web:
         elif path == "/trim":
             m.trim(int(a["s"]) & 1, float(a["d"])); self.save(m.set_up)
         elif path == "/low":
-            m.trim_low(int(a["s"]) & 1, float(a["d"])); self.save(m.set_up)
+            m.trim_low((0, 1) if a["s"] == "2" else (int(a["s"]) & 1,), float(a["d"])); self.save(m.set_up)
         elif path == "/swap":
             m.swap_servos(); self.save(m.set_up)
         elif path != "/state":
