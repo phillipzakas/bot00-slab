@@ -15,7 +15,6 @@ import demo_config as cfg
 from motion import Motion
 
 ESP = cfg.CHIP != "rp2"
-BACK = cfg.TWO_BOARDS and cfg.ROLE == "back"
 
 
 class Motor:
@@ -45,20 +44,23 @@ class Motor:
 
 
 class Servo:
-    def __init__(self, pin):
-        self.pin, self.pwm, self.us = pin, None, None
-        Pin(pin, Pin.OUT, value=0)
+    """One servo; its signal may go to more than one socket."""
+
+    def __init__(self, pins):
+        self.pins, self.pwm, self.us = pins, None, None
+        for p in pins:
+            Pin(p, Pin.OUT, value=0)
 
     def __call__(self, us):
         if us == self.us:
             return
         self.us = us
-        if us is None:
-            self.pwm.duty_u16(0)
-        elif self.pwm is None:
-            self.pwm = PWM(Pin(self.pin), freq=50, duty_u16=int(us * 65535 // 20000))
+        d = 0 if us is None else int(us * 65535 // 20000)
+        if self.pwm is None:
+            self.pwm = [PWM(Pin(p), freq=50, duty_u16=d) for p in self.pins]
         else:
-            self.pwm.duty_u16(int(us * 65535 // 20000))
+            for p in self.pwm:
+                p.duty_u16(d)
 
 
 def load():
@@ -75,6 +77,7 @@ def save(d):
 
 
 motors = {k: Motor(p) for k, p in cfg.MOTORS.items()}
+servos = {k: Servo(p) for k, p in cfg.SERVOS.items()}
 clock = lambda: time.ticks_ms() / 1000
 beat = [time.ticks_ms()]
 
@@ -124,10 +127,12 @@ def brain(web):
     return asyncio.create_task(run(web, s, w.isconnected))
 
 
-async def front():
+async def lead():
+    """The board with the web page. On its own, or with a second board that follows it."""
     from web import Web
-    servos = (Servo(cfg.SERVO_LEFT), Servo(cfg.SERVO_RIGHT))
-    far = {"bl": 0.0, "br": 0.0}          # speeds for wheels on the other board
+    far = {k: 0.0 for k in cfg.FAR_WHEELS}      # speeds for wheels on the other board
+    pulse = [None]                              # and the pulse for its servo
+    said = [0.0] * 256                          # the phone's angle in each of the last messages
 
     def motor(k, v):
         if k in motors:
@@ -135,12 +140,22 @@ async def front():
         else:
             far[k] = v
 
-    motion = Motion(cfg, motor, lambda s, us: servos[s](us), load())
+    own = {}                                    # this board's own pulses, waiting for the next beat
+
+    def servo(s, us):
+        if s not in servos:
+            pulse[0] = us
+        elif cfg.FAR_SERVO is None:
+            servos[s](us)
+        else:
+            own[s] = us
+
+    motion = Motion(cfg, motor, servo, load())
     ip = hotspot()
     link = None
     if cfg.TWO_BOARDS:
         from link import Link
-        link = Link(cfg.LINK_PORT)
+        link = Link(cfg.LINK_PORT, cfg.PARTNER)
     web = Web(motion, clock, save)
     await asyncio.start_server(web.serve, "0.0.0.0", 80)
     task = brain(web)                     # kept in a name, or it could be thrown away
@@ -149,18 +164,22 @@ async def front():
     while True:
         now = time.ticks_ms()
         t = now / 1000
+        for s in own:                           # one beat late: that is about how long the other board takes to hear it
+            servos[s](own[s])
         if link:
             motion.whole = link.alive(t, cfg.LINK_MS)
+            if cfg.FAR_SERVO is not None:       # both servos turn one phone: never run ahead of the other board
+                motion.hold = None if link.alive(t, cfg.FLIP_MS) else motion.angle if link.echo is None else said[link.echo]
         motion.tick(t, time.ticks_diff(now, last) / 1000)
         if link:
-            link.lead(far["bl"], far["br"], t)
+            said[link.lead(far[cfg.FAR_WHEELS[0]], far[cfg.FAR_WHEELS[1]], pulse[0], t)] = motion.angle
         last = beat[0] = now
         await asyncio.sleep_ms(20)
 
 
-async def back():
-    """The second CyberBrick board: joins the front board's Wi-Fi and does what it says."""
-    from link import FRONT, Link
+async def follow():
+    """The second CyberBrick board: joins the leading board's Wi-Fi and does what it says."""
+    from link import LEADER, Link
     w = network.WLAN(network.STA_IF)
     w.active(True)
     try:
@@ -183,12 +202,15 @@ async def back():
                     print("wifi:", e)
         else:
             if link is None:
-                link = Link(cfg.LINK_PORT, FRONT)
-                print("back board linked")
-            l, r = link.follow(t)
+                link = Link(cfg.LINK_PORT, cfg.ROLE, LEADER)
+                print(cfg.ROLE, "board linked")
+            a, b, us = link.follow(t)
             ok = link.alive(t, cfg.LINK_MS)
-            motors["bl"](l if ok else 0)
-            motors["br"](r if ok else 0)
+            motors[cfg.FAR_WHEELS[0]](a if ok else 0)
+            motors[cfg.FAR_WHEELS[1]](b if ok else 0)
+            if ok:                              # out of touch the servo holds still: letting go would drop the phone
+                for s in servos.values():
+                    s(us)
         beat[0] = now
         await asyncio.sleep_ms(20)
 
@@ -196,7 +218,7 @@ async def back():
 timer = machine.Timer(0) if ESP else machine.Timer()
 timer.init(period=100, mode=machine.Timer.PERIODIC, callback=guard)
 try:
-    asyncio.run(back() if BACK else front())
+    asyncio.run(lead() if cfg.LEADS else follow())
 finally:
     all_off()
     timer.deinit()

@@ -32,6 +32,7 @@ class Motion:
         self.show = None                 # steps still to play
         self.left = 0.0
         self.whole = True                # False while the other board is missing: then no wheel turns
+        self.hold = None                 # an angle: the other board's servo is stuck there, so wait for it there
 
     # ---- orders
     def drive(self, f, r, w, t):
@@ -112,6 +113,8 @@ class Motion:
             self.show = None
             self._drive(0, 0, 0)
             self.now = {k: 0.0 for k in WHEELS}
+            if self.hold is not None:
+                self.goal = self.hold
         for k in WHEELS:
             a, b, step = self.now[k], self.want[k], c.RAMP * dt
             a = min(b, a + step) if a < b else max(b, a - step)
@@ -119,10 +122,11 @@ class Motion:
             out = 0.0 if abs(a) < .04 else math.copysign(c.MIN_DUTY + (c.MAX_DUTY - c.MIN_DUTY) * abs(a), a)
             self.motor(k, -out if self.set_up["rev"].get(k) else out)
         if self.live:
-            gap = self.goal - self.angle
+            goal = self.goal if self.hold is None else self.hold
+            gap = goal - self.angle
             fast = min(c.FLIP_SPEED, 12 + 5.0 * abs(gap), abs(self.speed) + 160 * dt)      # start and stop softly
             self.speed = fast if abs(gap) > .05 else 0.0
-            self.angle = self.goal if abs(gap) <= fast * dt else self.angle + math.copysign(fast * dt, gap)
+            self.angle = goal if abs(gap) <= fast * dt else self.angle + math.copysign(fast * dt, gap)
             self.rest = self.rest + dt if self.angle == self.goal else 0.0
             if self.angle <= self.reach()[0] and self.rest > 1.5:           # lying down it needs no strength: let go
                 self.live = False

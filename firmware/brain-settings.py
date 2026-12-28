@@ -25,4 +25,4 @@ fd = os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)      #
 with os.fdopen(fd, "w", encoding="utf-8") as f:
     f.write("HOME_WIFI = %r\nHOME_PASSWORD = %r\nBRAIN_HOST = %r\nBRAIN_PORT = %d\nBODY_KEY = %r\n" % (wifi, password, host, int(port or 443), key))
 os.replace(path + ".new", path)
-print("Saved. Next: plug in the front board and run ./install-demo.sh front")
+print("Saved. Next: plug in the board with the web page (RIGHT or FRONT) and run ./install-demo.sh right (or front)")

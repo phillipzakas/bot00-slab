@@ -1,0 +1,143 @@
+"""Run on a computer: python3 test_boards.py. Runs main.py twice, as the RIGHT and the LEFT board, with pretend pins and a real network link,
+and checks that wheels and servos do the same thing on both, also when the boards lose each other."""
+import json, os, signal, subprocess, sys, time, urllib.request
+
+PORT = 8765
+if len(sys.argv) > 1:                                   # one pretend board
+    import asyncio, types
+    role = sys.argv[1]
+    out = {}
+
+    class Pin:
+        OUT = 1
+        def __init__(self, n, mode=None, value=0): self.n = n
+
+    class PWM:
+        def __init__(self, pin, freq=0, duty_u16=0): self.n, self.f = pin.n, freq; self.duty_u16(duty_u16)
+        def duty_u16(self, d):
+            v = round(d * 20000 / 65535) if self.f == 50 else round(d / 65535, 2)
+            if out.get(self.n) != v:
+                out[self.n] = v
+                print(json.dumps([time.time(), self.n, v]), flush=True)
+        def deinit(self): pass
+
+    class Timer:
+        PERIODIC = 1
+        def __init__(self, n=0): pass
+        def init(self, **k): pass
+        def deinit(self): pass
+
+    class WLAN:
+        PM_NONE = 0
+        def __init__(self, k): pass
+        def active(self, on=None): return True
+        def config(self, **k): pass
+        def isconnected(self): return True
+        def connect(self, *a): pass
+        def disconnect(self): pass
+        def ifconfig(self): return ("127.0.0.1",)
+
+    sys.modules["machine"] = types.SimpleNamespace(Pin=Pin, PWM=PWM, Timer=Timer)
+    sys.modules["network"] = types.SimpleNamespace(WLAN=WLAN, AP_IF=1, STA_IF=0, AUTH_WPA2_PSK=3)
+    sys.modules["board_role"] = types.SimpleNamespace(ROLE=role)
+    time.ticks_ms = lambda: int(time.monotonic() * 1000)
+    time.ticks_diff = lambda a, b: a - b
+    time.sleep_ms = lambda n: time.sleep(n / 1000)
+    asyncio.sleep_ms = lambda n: asyncio.sleep(n / 1000)
+    start = asyncio.start_server
+    asyncio.start_server = lambda f, h, p: start(f, "127.0.0.1", PORT)
+    real, sys.platform = sys.platform, "esp32"
+    import demo_config
+    sys.platform = real
+    import link
+    link.LEADER = "127.0.0.1"
+    here = os.path.dirname(os.path.abspath(__file__))
+    os.chdir(here)
+    src = open("main.py").read().replace('"slab_setup.json"', '"/dev/null"')
+    exec(compile(src, "main.py", "exec"), {"__name__": "main"})
+    sys.exit()
+
+boards = {r: subprocess.Popen([sys.executable, __file__, r], stdout=subprocess.PIPE, text=True) for r in ("right", "left")}
+import threading
+log = {r: [] for r in boards}
+
+
+def listen(r):
+    for l in boards[r].stdout:
+        if l.startswith("["):
+            log[r].append(json.loads(l))
+
+
+for r in boards:
+    threading.Thread(target=listen, args=(r,), daemon=True).start()
+
+
+def ask(p):
+    return json.loads(urllib.request.urlopen("http://127.0.0.1:%d%s" % (PORT, p), timeout=3).read())
+
+
+def pins(r):
+    d = {}
+    for _, n, v in list(log[r]):
+        d[n] = v
+    return d
+
+
+def at(r, t, pin=3):                                    # what a pin did at time t
+    v = 0
+    for q, n, x in log[r]:
+        if q <= t and n == pin:
+            v = x
+    return v
+
+
+def drive(q, sec):
+    e = time.time() + sec
+    while time.time() < e:
+        ask("/go?" + q); time.sleep(.1)
+
+
+try:
+    for _ in range(50):
+        time.sleep(.1)
+        try:
+            if ask("/state")["whole"]: break
+        except OSError: pass
+    assert ask("/state")["whole"], "the boards find each other"
+    drive("f=1", 1.0)
+    for r in boards:
+        p = pins(r); assert p[4] > .6 and p[6] > .6 and not p.get(5) and not p.get(7), (r, p)
+    drive("r=1", 1.0)                                   # sideways to the right: front left and back right forward
+    a, b = pins("left"), pins("right")
+    assert a[4] > .6 and a[7] > .6 and b[5] > .6 and b[6] > .6, (a, b)
+    time.sleep(1.0)
+    assert not any(pins(r).get(k) for r in boards for k in (4, 5, 6, 7)), "no orders: all four stop"
+    print("  ok  wheels: both boards, forward, sideways, stop")
+
+    t0 = time.time(); ask("/flip?a=76"); time.sleep(4)
+    assert ask("/state")["angle"] == 76
+    off = [abs(at("right", t0 + i / 50) + at("left", t0 + i / 50) - 3000) / 11.1 / 1.25 for i in range(10, 190)]
+    assert max(off) < 6 and off[-1] < .3, max(off)
+    assert pins("right")[1] == pins("right")[3], "S1 and S3 carry the same signal"
+    print("  ok  flip: both servos together, never more than %.1f degrees of phone apart" % max(off))
+
+    ask("/flip?a=0"); time.sleep(.6)
+    boards["left"].send_signal(signal.SIGSTOP); time.sleep(1.5)            # the left board freezes in the middle of a flip
+    s = ask("/state"); stuck = abs(pins("right")[3] + pins("left")[3] - 3000) / 11.1 / 1.25
+    assert not s["whole"] and 20 < s["angle"] < 76 and stuck < 3, (s, stuck)
+    ask("/go?f=1"); time.sleep(.3)
+    assert not pins("right").get(4) and not pins("right").get(6), "no wheels with one board missing"
+    boards["left"].send_signal(signal.SIGCONT); time.sleep(1.5)
+    assert ask("/state")["whole"]
+    ask("/flip?a=0"); time.sleep(6)
+    assert ask("/state")["angle"] == 0 and pins("right")[3] == 0 and pins("left")[3] == 0
+    print("  ok  a board lost in mid-flip: the other waits within %.1f degrees of it, then both go on and let go lying down" % stuck)
+
+    ask("/flip?a=76"); drive("f=1", 3.5)
+    boards["right"].send_signal(signal.SIGSTOP); time.sleep(1.0)           # the leading board freezes
+    p = pins("left"); assert not p.get(4) and not p.get(6) and 500 < p[3] < 2500, p
+    print("  ok  the leading board lost: the left wheels stop and the left servo holds the phone")
+    print("all good")
+finally:
+    for b in boards.values():
+        b.kill()
