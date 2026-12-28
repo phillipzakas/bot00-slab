@@ -23,6 +23,6 @@ if password and not 8 <= len(password.encode()) <= 63:
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "brain_settings.py")
 fd = os.open(path + ".new", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)      # only you can read it
 with os.fdopen(fd, "w", encoding="utf-8") as f:
-    f.write("HOME_WIFI = %r\nHOME_PASSWORD = %r\nBRAIN_HOST = %r\nBRAIN_PORT = %d\nBODY_KEY = %r\n" % (wifi, password, host, int(port or 443), key))
+    f.write("HOME_WIFI = %r\nHOME_PASSWORD = %r\nBRAIN_HOST = %r\nBRAIN_PORT = %d\nBODY_KEY = %r\n" % (wifi, password, host, int(port or 8444), key))
 os.replace(path + ".new", path)
 print("Saved. Next: plug in the board with the web page (RIGHT or FRONT) and run ./install-demo.sh right (or front)")

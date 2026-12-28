@@ -1,6 +1,6 @@
 """Run on a computer: python3 test_boards.py. Runs main.py twice, as the RIGHT and the LEFT board, with pretend pins and a real network link,
 and checks that wheels and servos do the same thing on both, also when the boards lose each other."""
-import json, os, signal, subprocess, sys, time, urllib.request
+import json, os, signal, socket, subprocess, sys, time, urllib.request
 
 PORT = 8765
 if len(sys.argv) > 1:                                   # one pretend board
@@ -36,14 +36,21 @@ if len(sys.argv) > 1:                                   # one pretend board
         def __init__(self, k): pass
         def active(self, on=None): return True
         def config(self, **k): pass
-        def isconnected(self): return True
-        def connect(self, *a): pass
+        joined = role == "left"
+        def isconnected(self): return WLAN.joined
+        def connect(self, *a):
+            WLAN.joined = True
+            raise OSError("Wifi Internal Error")         # it happens, and must not stop the robot
         def disconnect(self): pass
         def ifconfig(self): return ("127.0.0.1",)
 
     sys.modules["machine"] = types.SimpleNamespace(Pin=Pin, PWM=PWM, Timer=Timer)
     sys.modules["network"] = types.SimpleNamespace(WLAN=WLAN, AP_IF=1, STA_IF=0, AUTH_WPA2_PSK=3)
     sys.modules["board_role"] = types.SimpleNamespace(ROLE=role)
+    # never the real settings; this brain hangs up on every call, once a second, and that must not disturb anything
+    sys.modules["brain_settings"] = types.SimpleNamespace(HOME_WIFI="x", HOME_PASSWORD="x", BRAIN_HOST="127.0.0.1", BRAIN_PORT=PORT + 1, BODY_KEY="x")
+    import brain_link
+    brain_link.min = lambda *a: 1
     fast = 1.0002 if role == "left" else 1.0             # two clocks: one far ahead of the other and a little faster
     time.ticks_ms = lambda: int(time.monotonic() * 1000 * fast) + (54321 if role == "left" else 0)
     time.ticks_diff = lambda a, b: a - b
@@ -82,6 +89,15 @@ if len(sys.argv) > 1:                                   # one pretend board
 
 boards = {r: subprocess.Popen([sys.executable, __file__, r], stdout=subprocess.PIPE, text=True) for r in ("right", "left")}
 import threading
+calls, busy = socket.create_server(("127.0.0.1", PORT + 1)), []
+
+
+def hang_up():
+    while True:
+        c, _ = calls.accept(); busy.append(time.time()); time.sleep(.05); c.close()
+
+
+threading.Thread(target=hang_up, daemon=True).start()
 log = {r: [] for r in boards}
 
 
@@ -145,6 +161,9 @@ try:
     assert max(step.values()) < 7, step
     assert pins("right")[1] == pins("right")[3], "S1 and S3 carry the same signal"
     print("  ok  flip: both servos together, never more than %.1f degrees of phone apart; largest single step right %.1f, left %.1f" % (max(off), step["right"], step["left"]))
+
+    assert any(t0 < t < t0 + 1.2 for t in busy), "the pretend brain hung up during the flip"
+    print("  ok  a home Wi-Fi that fails and a brain that hangs up, %d times so far, disturb nothing" % len(busy))
 
     before = pins("left")[3]
     assert ask("/low?s=0&d=3")["set"]["low"] == [3, 0]; time.sleep(.6)

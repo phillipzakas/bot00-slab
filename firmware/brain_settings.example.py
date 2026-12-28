@@ -2,5 +2,5 @@
 HOME_WIFI = ""            # a 2.4 GHz network
 HOME_PASSWORD = ""
 BRAIN_HOST = ""           # your brain's address, for example bot.example.com
-BRAIN_PORT = 443
+BRAIN_PORT = 8444         # the brain's BODY_PORT
 BODY_KEY = ""             # the same as BODY_KEY in the brain's .env
