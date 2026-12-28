@@ -50,10 +50,12 @@ CUT_MS = 500                          # no word from the controls for this long:
 LINK_PORT, LINK_MS = 4210, 300        # the two boards stop if they lose each other for this long
 FLIP_MS = 250                         # with a servo on each board: the flip waits when the other board has not answered for this long;
                                       # messages between two real boards came up to 90 ms late
+PLAY_MS = FLIP_MS                     # so both boards play the flip this much late, by one shared clock, and the two servos move as one;
+                                      # as long as FLIP_MS, so a lost board is noticed before this one has moved on without it
 
 # The phone's angle: 0 asleep, flat with the screen up; 76 awake; 90 upright; 120 looking down
 ASLEEP, AWAKE, UPRIGHT, DOWN = 0.0, 76.0, 90.0, 120.0
 GEAR = 25 / 20                        # a servo turns this much further than the phone: teeth of the half gear's full circle over the servo gear's
-FLIP_SPEED = 75.0 if FAR_SERVO is None else 35.0     # degrees per second at the fastest; slower with a servo on each board, so they stay together
+FLIP_SPEED = 75.0 if FAR_SERVO is None else 60.0     # degrees per second at the fastest
 US_MID, US_PER_DEG = 1500, 11.1       # servo pulse with the phone at 60 degrees, and per degree of the servo (180-degree servos, 500 to 2500)
 US_REACH = 900                        # never further than this from the middle: a servo pushed against its own end stop overheats

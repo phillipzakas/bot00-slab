@@ -90,8 +90,13 @@ def all_off():
             print("motor off:", e)
 
 
+hands = [None]                             # what else the timer should do each time: play the servo's movement
+
+
 def guard(_):
-    """From a timer, outside the main loop: if the loop hangs while the wheels turn, stop them."""
+    """From a timer, outside the main loop: moves the servo evenly, and if the loop hangs while the wheels turn, stops them."""
+    if hands[0]:
+        hands[0]()
     if time.ticks_diff(time.ticks_ms(), beat[0]) > 400 and any(m.on is not None for m in motors.values()):
         all_off()
         print("guard: wheels stopped")
@@ -140,7 +145,7 @@ async def lead():
         else:
             far[k] = v
 
-    own = {}                                    # this board's own pulses, waiting for the next beat
+    own = {}                                    # with a servo on each board: this board's own, played as late as the other one
 
     def servo(s, us):
         if s not in servos:
@@ -148,14 +153,20 @@ async def lead():
         elif cfg.FAR_SERVO is None:
             servos[s](us)
         else:
-            own[s] = us
+            own[s] = us                         # kept: the last one counts until there is a new one
 
     motion = Motion(cfg, motor, servo, load())
     ip = hotspot()
     link = None
     if cfg.TWO_BOARDS:
-        from link import Link
+        from link import Link, Player
         link = Link(cfg.LINK_PORT, cfg.PARTNER)
+        play = Player(cfg.PLAY_MS)
+        if cfg.FAR_SERVO is not None:
+            def hand():
+                for s in own:
+                    servos[s](play.at(time.ticks_ms()))
+            hands[0] = hand
     web = Web(motion, clock, save)
     await asyncio.start_server(web.serve, "0.0.0.0", 80)
     task = brain(web)                     # kept in a name, or it could be thrown away
@@ -164,22 +175,26 @@ async def lead():
     while True:
         now = time.ticks_ms()
         t = now / 1000
-        for s in own:                           # one beat late: that is about how long the other board takes to hear it
-            servos[s](own[s])
         if link:
             motion.whole = link.alive(t, cfg.LINK_MS)
             if cfg.FAR_SERVO is not None:       # both servos turn one phone: never run ahead of the other board
-                motion.hold = None if link.alive(t, cfg.FLIP_MS) else motion.angle if link.echo is None else said[link.echo]
+                hold = None if link.alive(t, cfg.FLIP_MS) else motion.angle if link.echo is None else said[link.echo]
+                if hold is not None and motion.hold is None:       # just lost: drop what is not played yet and wait where the other one stopped
+                    play.drop()
+                    motion.angle, motion.speed = hold, 0.0
+                motion.hold = hold
         motion.tick(t, time.ticks_diff(now, last) / 1000)
+        for s in own:
+            play.add(now, own[s])
         if link:
-            said[link.lead(far[cfg.FAR_WHEELS[0]], far[cfg.FAR_WHEELS[1]], pulse[0], t)] = motion.angle
+            said[link.lead(far[cfg.FAR_WHEELS[0]], far[cfg.FAR_WHEELS[1]], pulse[0], t, now & 65535)] = motion.angle
         last = beat[0] = now
         await asyncio.sleep_ms(20)
 
 
 async def follow():
     """The second CyberBrick board: joins the leading board's Wi-Fi and does what it says."""
-    from link import LEADER, Link
+    from link import LEADER, Link, Player
     w = network.WLAN(network.STA_IF)
     w.active(True)
     try:
@@ -203,20 +218,20 @@ async def follow():
         else:
             if link is None:
                 link = Link(cfg.LINK_PORT, cfg.ROLE, LEADER)
+                link.play = Player(cfg.PLAY_MS)
+                for s in servos.values():       # out of touch it keeps the last position: letting go would drop the phone
+                    hands[0] = lambda s=s, play=link.play: s(play.at(time.ticks_ms())) if play.path else None
                 print(cfg.ROLE, "board linked")
-            a, b, us = link.follow(t)
+            a, b = link.follow(t, time.ticks_ms)
             ok = link.alive(t, cfg.LINK_MS)
             motors[cfg.FAR_WHEELS[0]](a if ok else 0)
             motors[cfg.FAR_WHEELS[1]](b if ok else 0)
-            if ok:                              # out of touch the servo holds still: letting go would drop the phone
-                for s in servos.values():
-                    s(us)
         beat[0] = now
         await asyncio.sleep_ms(20)
 
 
 timer = machine.Timer(0) if ESP else machine.Timer()
-timer.init(period=100, mode=machine.Timer.PERIODIC, callback=guard)
+timer.init(period=20, mode=machine.Timer.PERIODIC, callback=guard)
 try:
     asyncio.run(lead() if cfg.LEADS else follow())
 finally:
