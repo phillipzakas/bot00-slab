@@ -9,10 +9,14 @@ button{font:inherit;color:inherit;background:#1c1c1e;border:0;border-radius:10px
 <p>Press Awake again. Put each gear on the notch that comes closest to straight down, then fine-tune until both arms point exactly down. More than 9° means the gear belongs one notch further. When both are right, pull each gear off once more and slide it back onto the same notch <b>together with its half gear</b>, dot beside dot:</p>
 <div class="r"><span>Left <b id="t0"></b></span><button data-u="/trim?s=0&d=-1">− 1°</button><button data-u="/trim?s=0&d=1">+ 1°</button></div>
 <div class="r"><span>Right <b id="t1"></b></span><button data-u="/trim?s=1&d=-1">− 1°</button><button data-u="/trim?s=1&d=1">+ 1°</button></div>
+<h2>3. Lying down</h2><p>Two servos never turn exactly equally far, so match them here too. The half gears are on, the cradle's four screws are <b>out</b>. Press Asleep, then lay the cradle loosely on top. Fine-tune until both red feet are level and just touch it. + turns that side further down, − less far.</p>
+<div class="r"><button data-u="/flip?a=76">Awake</button><button data-u="/flip?a=0">Asleep</button></div>
+<div class="r"><span>Left <b id="l0"></b></span><button data-u="/low?s=0&d=-1">− 1°</button><button data-u="/low?s=0&d=1">+ 1°</button></div>
+<div class="r"><span>Right <b id="l1"></b></span><button data-u="/low?s=1&d=-1">− 1°</button><button data-u="/low?s=1&d=1">+ 1°</button></div>
 <p><a href="/">Back to the controls</a></p></main><script>
 const $=q=>document.querySelector(q),N={fl:'Front left',fr:'Front right',bl:'Back left',br:'Back right'};
 $('#w').innerHTML=Object.keys(N).map(k=>`<div class="r"><span>${N[k]}</span><button data-t="${k}">Test</button><button data-u="/reverse?k=${k}" id="r${k}">Reverse</button></div>`).join('');
-async function ask(u){try{const j=await(await fetch(u)).json();if(j.set){for(const k in N)$('#r'+k).classList.toggle('on',!!j.set.rev[k]);$('#sw').classList.toggle('on',j.set.srev);$('#t0').textContent=j.set.trim[0]+'°';$('#t1').textContent=j.set.trim[1]+'°'}$('#s').textContent=j.whole?'':'The other board is not connected, so the wheels are locked. Switch it on and wait a few seconds.'}catch(e){$('#s').textContent='No answer from the robot'}}
+async function ask(u){try{const j=await(await fetch(u)).json();if(j.set){for(const k in N)$('#r'+k).classList.toggle('on',!!j.set.rev[k]);$('#sw').classList.toggle('on',j.set.srev);$('#t0').textContent=j.set.trim[0]+'°';$('#t1').textContent=j.set.trim[1]+'°';$('#l0').textContent=j.set.low[0]+'°';$('#l1').textContent=j.set.low[1]+'°'}$('#s').textContent=j.whole?'':'The other board is not connected, so the wheels are locked. Switch it on and wait a few seconds.'}catch(e){$('#s').textContent='No answer from the robot'}}
 document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>ask(b.dataset.u));
 document.querySelectorAll('[data-t]').forEach(b=>b.onclick=async()=>{for(let i=0;i<6;i++){await ask(`/wheel?k=${b.dataset.t}&v=.5`);await new Promise(r=>setTimeout(r,150))}ask('/stop')});ask('/state');
 </script></body></html>

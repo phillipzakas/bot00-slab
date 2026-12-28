@@ -146,6 +146,12 @@ try:
     assert pins("right")[1] == pins("right")[3], "S1 and S3 carry the same signal"
     print("  ok  flip: both servos together, never more than %.1f degrees of phone apart; largest single step right %.1f, left %.1f" % (max(off), step["right"], step["left"]))
 
+    before = pins("left")[3]
+    assert ask("/low?s=0&d=3")["set"]["low"] == [3, 0]; time.sleep(.6)
+    assert abs(pins("left")[3] - before) <= 1, "the setting for lying down changes nothing awake"
+    assert ask("/low?s=0&d=-3")["set"]["low"] == [0, 0]
+    print("  ok  the setting for lying down arrives from the page")
+
     ask("/flip?a=0"); time.sleep(.6)
     for r in boards: boards[r].send_signal(signal.SIGUSR1)                 # the radio drops out in the middle of a flip
     time.sleep(1.5)

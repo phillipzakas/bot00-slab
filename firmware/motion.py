@@ -20,7 +20,8 @@ class Motion:
     def __init__(self, cfg, motor, servo, saved=None):
         self.cfg, self.motor, self.servo = cfg, motor, servo      # motor(name, -1..1), servo(side, microseconds or None)
         s = saved or {}
-        self.set_up = {"rev": dict(s.get("rev", {})), "srev": bool(s.get("srev", False)), "trim": list(s.get("trim", [0, 0]))}
+        self.set_up = {"rev": dict(s.get("rev", {})), "srev": bool(s.get("srev", False)), "trim": list(s.get("trim", [0, 0])),
+                       "low": list(s.get("low", [0, 0]))}      # trim: servo degrees everywhere; low: extra ones lying down, fading out to none awake
         self.want = {k: 0.0 for k in WHEELS}
         self.now = {k: 0.0 for k in WHEELS}
         self.go = (0.0, 0.0, 0.0)
@@ -59,7 +60,8 @@ class Motion:
     def reach(self):
         """Lowest and highest angle that BOTH servos can still follow with their trims; past it one would stop early and fight the other."""
         c, far = self.cfg, self.cfg.US_REACH / self.cfg.US_PER_DEG
-        return max(c.ASLEEP, MID - (far - max(self.set_up["trim"])) / c.GEAR), min(c.DOWN, MID + (far + min(self.set_up["trim"])) / c.GEAR)
+        lows = [((MID - c.ASLEEP) * c.GEAR + t + w - far) / (c.GEAR + w / (c.AWAKE - c.ASLEEP)) for t, w in zip(self.set_up["trim"], self.set_up["low"])]
+        return c.ASLEEP + max(0.0, *lows), min(c.DOWN, MID + (far + min(self.set_up["trim"])) / c.GEAR)
 
     def stop(self):
         """At once, no ramp; the phone stays where it is."""
@@ -85,12 +87,19 @@ class Motion:
         self.set_up["trim"][side] = clamp(self.set_up["trim"][side] + d, -20, 20)
         self.flip(self.goal)
 
+    def trim_low(self, side, d):
+        """No two servos turn equally far for the same signal: matched awake, they can still disagree lying down."""
+        self.set_up["low"][side] = clamp(self.set_up["low"][side] + d, -15, 15)
+        self.flip(self.goal)
+
     def swap_servos(self):
         self.set_up["srev"] = not self.set_up["srev"]
 
     # ---- every 20 ms
     def pulse(self, side):
-        d = ((MID - self.angle) * self.cfg.GEAR + self.set_up["trim"][side]) * self.cfg.US_PER_DEG
+        c = self.cfg
+        low = self.set_up["low"][side] * clamp((c.AWAKE - self.angle) / (c.AWAKE - c.ASLEEP), 0, 1)
+        d = ((MID - self.angle) * c.GEAR + self.set_up["trim"][side] + low) * c.US_PER_DEG
         if (side == 1) != self.set_up["srev"]:                    # the two servos face opposite ways
             d = -d
         return int(clamp(self.cfg.US_MID + d, self.cfg.US_MID - self.cfg.US_REACH, self.cfg.US_MID + self.cfg.US_REACH))
@@ -128,7 +137,7 @@ class Motion:
             self.speed = fast if abs(gap) > .05 else 0.0
             self.angle = goal if abs(gap) <= fast * dt else self.angle + math.copysign(fast * dt, gap)
             self.rest = self.rest + dt if self.angle == self.goal else 0.0
-            if self.angle <= self.reach()[0] and self.rest > 1.5:           # lying down it needs no strength: let go
+            if self.angle <= self.reach()[0] and self.rest > 0.6:           # lying down it needs no strength: let go
                 self.live = False
             for side in (0, 1):
                 self.servo(side, self.pulse(side) if self.live else None)
