@@ -19,7 +19,15 @@ if len(sys.argv) > 1:                                   # one pretend board
             if out.get(self.n) != v:
                 out[self.n] = v
                 print(json.dumps([time.time(), self.n, v]), flush=True)
-        def deinit(self): pass
+        def deinit(self): self.duty_u16(0)
+
+    class UART:                                         # a pretend radar: says what the file RADAR_FILE holds, ten times a second
+        def __init__(self, n, baud, rx, tx, rxbuf=0): self.t = 0; print(json.dumps([time.time(), "uart", [rx, tx]]), flush=True)
+        def read(self):
+            f = os.environ.get("RADAR_FILE")
+            if not f or time.time() - self.t < .1 or not os.path.exists(f): return None
+            self.t = time.time()
+            return bytes.fromhex(open(f).read())
 
     class Timer:
         PERIODIC = 1
@@ -44,7 +52,7 @@ if len(sys.argv) > 1:                                   # one pretend board
         def disconnect(self): pass
         def ifconfig(self): return ("127.0.0.1",)
 
-    sys.modules["machine"] = types.SimpleNamespace(Pin=Pin, PWM=PWM, Timer=Timer)
+    sys.modules["machine"] = types.SimpleNamespace(Pin=Pin, PWM=PWM, Timer=Timer, UART=UART)
     sys.modules["network"] = types.SimpleNamespace(WLAN=WLAN, AP_IF=1, STA_IF=0, AUTH_WPA2_PSK=3)
     sys.modules["board_role"] = types.SimpleNamespace(ROLE=role if role != "maker" else None)
     # never the real settings; this brain hangs up on every call, once a second, and that must not disturb anything

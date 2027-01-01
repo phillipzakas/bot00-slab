@@ -21,6 +21,13 @@ class Web:
     def __init__(self, motion, clock, save, folder=""):
         self.m, self.clock, self.save, self.folder = motion, clock, save, folder
 
+    def state(self):
+        d = self.m.state()
+        d["scan"] = self.m.scan.state(self.clock()) if self.m.scan else None
+        if d["scan"]:
+            d["can"].append("scan")
+        return d
+
     def order(self, path, a):
         """Carries out one order. False if there is no such order."""
         m, t = self.m, self.clock()
@@ -28,6 +35,8 @@ class Web:
             m.drive(float(a.get("f", 0)), float(a.get("r", 0)), float(a.get("w", 0)), t)
         elif path == "/flip":
             m.flip(float(a["a"]))
+        elif path == "/scan" and m.scan:
+            m.scan.switch(a["on"] == "1", t)
         elif path == "/stop":
             m.stop()
         elif path == "/play":
@@ -80,7 +89,7 @@ class Web:
                     code = "200 OK" if ok else "404 Not Found"
                 except (KeyError, ValueError):
                     code = "400 Bad Request"
-                body = json.dumps(self.m.state() if code[0] == "2" else {"error": code}).encode()
+                body = json.dumps(self.state() if code[0] == "2" else {"error": code}).encode()
                 w.write(("HTTP/1.1 %s\r\nContent-Type: application/json\r\nCache-Control: no-store\r\nContent-Length: %d\r\n\r\n" % (code, len(body))).encode() + body)
                 await w.drain()
         except Exception as e:                                   # a phone that walks away is not an error

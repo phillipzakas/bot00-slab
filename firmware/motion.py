@@ -33,6 +33,7 @@ class Motion:
         self.show = None                 # steps still to play
         self.left = 0.0
         self.whole = True                # False while the other board is missing: then no wheel turns
+        self.scan = None                 # the person radar, if there is one
         self.hold = None                 # an angle: the other board's servo is stuck there, so wait for it there
 
     # ---- orders

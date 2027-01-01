@@ -113,6 +113,8 @@ def path_of(m):
         return "/go", {k: float(m.get(k, 0)) for k in "frw"}
     if d == "flip":
         return "/flip", {"a": float(m["a"])}
+    if d == "scan":
+        return "/scan", {"on": "1" if m.get("on") else "0"}
     return ("/" + d, {}) if d in ("stop", "state") else (None, {})
 
 
@@ -133,10 +135,10 @@ async def talk(web, s, worked):
 
         async def tell():
             while True:
-                text = json.dumps({"state": {k: v for k, v in web.m.state().items() if k != "set"}}).encode()
+                text = json.dumps({"state": {k: v for k, v in web.state().items() if k != "set"}}).encode()
                 w.write(frame(up.seal(u32(ticks() - born) + text)))
                 await w.drain()
-                await asyncio.sleep(1)
+                await asyncio.sleep(.3 if web.m.scan and web.m.scan.on else 1)
 
         t, linked = None, False
         try:

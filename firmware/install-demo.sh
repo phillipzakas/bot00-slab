@@ -90,7 +90,7 @@ for k in ('main', 'boot'):
 fresh; hush || { echo "The chip did not come back. Unplug it, plug it in again and rerun."; exit 1; }      # now without its old program
 TMP="$(mktemp)"; trap 'rm -f "$TMP"' EXIT
 if [ "$ROLE" != one ]; then echo "ROLE = \"$ROLE\"" > "$TMP"; chip cp "$TMP" :board_role.py >/dev/null; fi
-FILES="demo_config.py link.py motion.py web.py drive.html face.html setup.html main.py"
+FILES="demo_config.py link.py motion.py radar.py web.py drive.html face.html setup.html main.py"
 if [ "$ROLE" = back ] || [ "$ROLE" = left ]; then FILES="demo_config.py link.py motion.py main.py"; elif [ -f brain_settings.py ]; then FILES="brain_link.py brain_settings.py $FILES"; fi
 for f in $FILES; do echo "  $f"; chip cp "$f" ":$f" >/dev/null; done
 fresh

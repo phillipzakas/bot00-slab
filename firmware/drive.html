@@ -17,11 +17,18 @@ label{display:flex;gap:14px;align-items:center;font-size:14px;color:#9c9686}inpu
 <div class="g" style="grid-template-columns:1fr 1fr" id="spin" data-need="slide"><button data-w="-1">↺ Turn left</button><button data-w="1">Turn right ↻</button></div>
 <label>Speed<input id="v" type="range" min="20" max="100" value="60"></label>
 <div class="g" data-need="flip"><button data-a="76">Wake up</button><button data-a="120">Look down</button><button data-a="0">Sleep</button></div>
+<div id="scan" style="display:none;gap:10px"><button id="sb" aria-pressed="false">Scan for people</button><div id="near" style="text-align:center;font-size:34px;min-height:44px"></div></div>
 <button id="play">Play the show (needs 1.5 m of clear floor)</button>
 <footer><a href="/face" data-need="flip">Face for the phone</a><a href="/setup">Set up</a></footer>
 </main><script>
 const $=q=>document.querySelector(q),S=$('#s');let held=null,busy=false,again=false,can=null;
-async function ask(u){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500),r=await fetch(u,{signal:c.signal});clearTimeout(t);const j=await r.json();if(!can)fit(j.can);S.textContent=!j.whole?'other board missing':j.show?'playing the show':can.includes('flip')?'phone at '+j.angle+'°':'ready';return j}catch(e){S.textContent='no answer'}}
+async function ask(u){try{const c=new AbortController(),t=setTimeout(()=>c.abort(),1500),r=await fetch(u,{signal:c.signal});clearTimeout(t);const j=await r.json();if(!can)fit(j.can);S.textContent=!j.whole?'other board missing':j.show?'playing the show':can.includes('flip')?'phone at '+j.angle+'°':'ready';radar(j.scan);return j}catch(e){S.textContent='no answer'}}
+/* the person radar: a slow ping while it searches, a double one, higher and quicker the closer, when someone is near */
+let scan=null,ac=null,due=0;
+function radar(s){scan=s;$('#scan').style.display=s?'grid':'none';if(!s)return;const b=$('#sb'),n=s.near;b.classList.toggle('on',s.on);b.setAttribute('aria-pressed',s.on);b.textContent=s.on?'Stop scanning':'Scan for people';$('#near').textContent=!s.on?'':s.why=='no radar'?'radar not answering':s.why=='moving'?'waiting until I stand still':n?n.m.toFixed(1)+' m '+(n.deg<-15?'← left':n.deg>15?'right →':'↑ ahead'):'searching';if(s.on&&n&&!radar.near)due=0;radar.near=!!n}
+function blip(hz,at,len){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=hz;g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.3,at+.01);g.gain.exponentialRampToValueAtTime(.0001,at+len);o.connect(g).connect(ac.destination);o.start(at);o.stop(at+len+.02)}
+setInterval(()=>{if(!ac||!scan||!scan.on||scan.why=='no radar')return;const t=ac.currentTime,n=scan.near;if(t<due)return;if(n){const hz=1000+250*(5-Math.min(5,n.m));blip(hz,t,.07);blip(hz*1.5,t+.09,.14);due=t+.35+.25*n.m}else{blip(740,t,.3);due=t+2.5}},50);
+setInterval(()=>{if(scan&&scan.on&&!held&&!busy)ask('/state')},300);
 /* ordinary tyres cannot slide: the side arrows turn instead, and backing up steers the other way */
 function fit(c){can=c;document.querySelectorAll('[data-need]').forEach(e=>{if(!c.includes(e.dataset.need))e.style.display='none'});if(!c.includes('slide'))document.querySelectorAll('#pad [data-r]').forEach(b=>{const r=+b.dataset.r,f=+(b.dataset.f||0);b.dataset.w=f?r*f*.5:r;delete b.dataset.r;if(!f)b.setAttribute('aria-label',r<0?'Turn left':'Turn right'),b.textContent=r<0?'↺':'↻'})}
 function url(){const v=$('#v').value/100,d=held?held.dataset:{};return '/go?f='+(d.f||0)*v+'&r='+(d.r||0)*v+'&w='+(d.w||0)*v}
@@ -30,5 +37,5 @@ setInterval(()=>{if(held)send()},150);setInterval(()=>{if(!held&&!busy)ask('/sta
 function free(){if(!held)return;held.classList.remove('on');held=null;send()}
 document.querySelectorAll('#pad button:not(#stop),#spin button').forEach(b=>{b.onpointerdown=e=>{e.preventDefault();if(held)held.classList.remove('on');held=b;b.classList.add('on');send()}});
 ['pointerup','pointercancel','blur'].forEach(n=>window.addEventListener(n,free));document.addEventListener('visibilitychange',()=>{if(document.hidden)free()});document.oncontextmenu=e=>e.preventDefault();
-document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ask('/flip?a='+b.dataset.a));$('#stop').onclick=()=>ask('/stop');$('#play').onclick=()=>ask('/play');ask('/state');
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>ask('/flip?a='+b.dataset.a));$('#sb').onclick=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();due=0;ask('/scan?on='+(scan&&scan.on?0:1))};$('#stop').onclick=()=>ask('/stop');$('#play').onclick=()=>ask('/play');ask('/state');
 </script></body></html>

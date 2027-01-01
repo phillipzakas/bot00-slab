@@ -76,6 +76,7 @@ def save(d):
         json.dump(d, f)
 
 
+uart = machine.UART(2, 256000, rx=cfg.RADAR[0], tx=cfg.RADAR[1], rxbuf=512) if cfg.RADAR else None       # before the motors: see RADAR
 motors = {k: Motor(p) for k, p in cfg.MOTORS.items()}
 servos = {k: Servo(p) for k, p in cfg.SERVOS.items()}
 clock = lambda: time.ticks_ms() / 1000
@@ -153,6 +154,22 @@ def brain(web):
     return asyncio.create_task(home()), asyncio.create_task(run(web, s, w.isconnected))
 
 
+class Buzzer:
+    """A passive buzzer: silent without one, too."""
+
+    def __init__(self, pin):
+        self.pin, self.pwm = pin, None
+        Pin(pin, Pin.OUT, value=0)
+
+    def __call__(self, hz):
+        if self.pwm:
+            self.pwm.deinit()
+            self.pwm = None
+            Pin(self.pin, Pin.OUT, value=0)
+        if hz:
+            self.pwm = PWM(Pin(self.pin), freq=hz, duty_u16=32768)
+
+
 async def lead():
     """The board with the web page. On its own, or with a second board that follows it."""
     from web import Web
@@ -189,6 +206,9 @@ async def lead():
                     servos[s](play.at(time.ticks_ms()))
             hands[0] = hand
     web = Web(motion, clock, save)
+    if uart:
+        from radar import Scan, Tune
+        motion.scan, tune = Scan(cfg), Tune(Buzzer(cfg.BUZZER))
     await asyncio.start_server(web.serve, "0.0.0.0", 80)
     task = brain(web)                     # kept in a name, or it could be thrown away
     print("bot00 demo ready: Wi-Fi", cfg.WIFI_NAME, " http://%s" % ip)
@@ -205,6 +225,14 @@ async def lead():
                     motion.angle, motion.speed = hold, 0.0
                 motion.hold = hold
         motion.tick(t, time.ticks_diff(now, last) / 1000)
+        if uart:
+            b = uart.read()
+            if b:
+                motion.scan.radar.feed(b, t)
+            notes = motion.scan.tick(t, any(motion.now.values()))
+            if notes:
+                tune.play(notes)
+            tune.tick(t)
         for s in own:
             play.add(now, own[s])
         if link:
