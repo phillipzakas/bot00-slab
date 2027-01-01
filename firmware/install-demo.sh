@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
-# Put the bot00 demo on a chip over USB. CyberBrick chips already run MicroPython; a Pico 2 W or ESP32-S3 needs it first.
+# Put the bot00 demo on a chip over USB. CyberBrick chips already run MicroPython; a Maker-ESP32 gets it with ./new-maker.sh; a Pico 2 W or ESP32-S3 needs it first.
 # Two CyberBrick chips can share the work in two ways. Use one pair, never a mix:
 #   ./install-demo.sh front       web page, front wheels, both flip servos
 #   ./install-demo.sh back        back wheels
 # or
 #   ./install-demo.sh right       web page, the two right wheels, the right flip servo
 #   ./install-demo.sh left        the two left wheels, the left flip servo
-#   ./install-demo.sh             one Pico 2 W or ESP32-S3 that does everything
+#   ./install-demo.sh             one Maker-ESP32, Pico 2 W or ESP32-S3 that does everything
 #   ./install-demo.sh --restore   put back the program that was on the chip before
 # The chip's own start files are renamed, not erased: boot_before_demo.py and main_before_demo.py.
 # On a CyberBrick chip everything readable on it is first copied to ~/.bot00/cyberbrick-backup-<chip id>.
 set -euo pipefail
 cd "$(dirname "$0")"
 ROLE="${1:-one}"
-case "$ROLE" in front|back|right|left|one|--restore) ;; *) echo "Use: ./install-demo.sh front | back, or right | left, or --restore   (or nothing for a single Pico or ESP32-S3)"; exit 1;; esac
+case "$ROLE" in front|back|right|left|one|--restore) ;; *) echo "Use: ./install-demo.sh front | back, or right | left, or --restore   (or nothing for a single Maker-ESP32, Pico or ESP32-S3)"; exit 1;; esac
 port() { if [ -n "${CHIP_PORT:-}" ]; then echo "$CHIP_PORT"; else ls /dev/cu.usbmodem* /dev/cu.usbserial* /dev/cu.wchusbserial* /dev/ttyACM* /dev/ttyUSB* 2>/dev/null | head -1 || true; fi; }
 wait_port() { PORT=""; for _ in $(seq 1 20); do PORT="$(port)"; [ -n "$PORT" ] && return 0; sleep 0.5; done; return 1; }
 PORT="$(port)"
@@ -35,7 +35,7 @@ hush() {   # stop the program on the chip and wait until it listens
   done; return 1
 }
 fresh() { "$MP" connect "$PORT" resume reset >/dev/null 2>&1 || true; sleep 2; }
-hush || { echo "The chip does not listen. Unplug it, plug it in again and rerun."; exit 1; }
+hush || { echo "The chip does not listen. Unplug it, plug it in again and rerun. A new Maker-ESP32 needs ./new-maker.sh first."; exit 1; }
 
 if [ "$ROLE" = "--restore" ]; then
   chip exec "

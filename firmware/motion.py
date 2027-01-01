@@ -43,7 +43,7 @@ class Motion:
 
     def _drive(self, f, r, w):
         side = self.cfg.SIDE_UP if max(self.angle, self.goal) > self.cfg.ASLEEP + 25 else 1.0
-        self.go = (clamp(f, -1, 1), clamp(r, -side, side), clamp(w, -1, 1))
+        self.go = (clamp(f, -1, 1), clamp(r, -side, side) if self.cfg.SLIDES else 0.0, clamp(w, -1, 1))
         self.want = mix(*self.go)
 
     def one_wheel(self, k, v, t):
@@ -53,6 +53,8 @@ class Motion:
         self.heard = t
 
     def flip(self, a):
+        if not self.cfg.FLIPS:
+            return
         lo, hi = self.reach()
         self.goal, self.angle = clamp(float(a), lo, hi), clamp(self.angle, lo, hi)
         self.live, self.rest = True, 0.0
@@ -74,10 +76,14 @@ class Motion:
 
     def play(self):
         c = self.cfg
+        self.left = 0.0
+        if not (c.SLIDES and c.FLIPS):
+            self.show = [("go", (.5, 0, 0), 1.0), ("go", (0, 0, 0), .5), ("go", (-.5, 0, 0), 1.0), ("go", (0, 0, 0), .5), ("go", (0, 0, .6), 1.6), ("go", (0, 0, 0), .5),
+                         ("go", (0, 0, -.6), 1.6), ("go", (0, 0, 0), .5), ("go", (.5, 0, .3), 1.2), ("go", (-.5, 0, -.3), 1.2)]
+            return
         self.show = [("flip", c.AWAKE, 2.2), ("go", (.6, 0, 0), 1.2), ("go", (0, 0, 0), .5), ("go", (0, .7, 0), 1.5), ("go", (0, 0, 0), .5), ("go", (0, -.7, 0), 1.5),
                      ("go", (0, 0, 0), .5), ("go", (.6, .6, 0), 1.0), ("go", (-.6, -.6, 0), 1.0), ("go", (0, 0, .6), 1.6), ("go", (0, 0, -.6), 1.6), ("go", (0, 0, 0), .5),
                      ("flip", c.DOWN, 2.0), ("flip", c.AWAKE, 1.6), ("go", (-.6, 0, 0), 1.2), ("go", (0, 0, 0), .5), ("flip", c.ASLEEP, 2.5)]
-        self.left = 0.0
 
     # ---- settings
     def reverse(self, k):
@@ -148,4 +154,5 @@ class Motion:
     def state(self):
         c = self.cfg
         return {"angle": round(self.angle), "goal": round(self.goal), "go": [round(x, 2) for x in self.go], "show": self.show is not None,
-                "awake": self.angle > c.ASLEEP + 25, "whole": self.whole, "set": self.set_up}
+                "awake": self.angle > c.ASLEEP + 25, "whole": self.whole, "set": self.set_up,
+                "can": [k for k, on in (("slide", c.SLIDES), ("flip", c.FLIPS)) if on]}

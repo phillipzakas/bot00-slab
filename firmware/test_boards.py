@@ -2,7 +2,7 @@
 and checks that wheels and servos do the same thing on both, also when the boards lose each other."""
 import json, os, signal, socket, subprocess, sys, time, urllib.request
 
-PORT = 8765
+PORT = int(os.environ.get("TEST_PORT", 8765))
 if len(sys.argv) > 1:                                   # one pretend board
     import asyncio, threading, types
     role = sys.argv[1]
@@ -46,7 +46,7 @@ if len(sys.argv) > 1:                                   # one pretend board
 
     sys.modules["machine"] = types.SimpleNamespace(Pin=Pin, PWM=PWM, Timer=Timer)
     sys.modules["network"] = types.SimpleNamespace(WLAN=WLAN, AP_IF=1, STA_IF=0, AUTH_WPA2_PSK=3)
-    sys.modules["board_role"] = types.SimpleNamespace(ROLE=role)
+    sys.modules["board_role"] = types.SimpleNamespace(ROLE=role if role != "maker" else None)
     # never the real settings; this brain hangs up on every call, once a second, and that must not disturb anything
     sys.modules["brain_settings"] = types.SimpleNamespace(HOME_WIFI="x", HOME_PASSWORD="x", BRAIN_HOST="127.0.0.1", BRAIN_PORT=PORT + 1, BODY_KEY="x")
     import brain_link
@@ -59,7 +59,11 @@ if len(sys.argv) > 1:                                   # one pretend board
     start = asyncio.start_server
     asyncio.start_server = lambda f, h, p: start(f, "127.0.0.1", PORT)
     real, sys.platform = sys.platform, "esp32"
+    uname = os.uname
+    if role == "maker":                                 # started by test_chassis.py
+        os.uname = lambda: types.SimpleNamespace(machine="Generic ESP32 module with ESP32")
     import demo_config
+    os.uname = uname
     sys.platform = real
     import link
     link.LEADER = "127.0.0.1"

@@ -4,7 +4,8 @@ Two CyberBrick receiver boards, each with its ESP32-C3 chip and its own 7.4 V pa
 other over Wi-Fi what to do. They can share the work in two ways:
   FRONT (leads): front wheels and both flip servos.          BACK: back wheels.
   RIGHT (leads): the two right wheels and the right servo.   LEFT: the two left wheels and the left servo.
-Never mix the two ways. The same program also runs on one Pico 2 W or ESP32-S3 with separate motor drivers."""
+Never mix the two ways. The same program also runs on one Maker-ESP32, which has its motor drivers on board and sits on the metal chassis with ordinary tyres
+(see CHASSIS.md), and on one Pico 2 W or ESP32-S3 with separate motor drivers."""
 import os
 import sys
 
@@ -18,8 +19,10 @@ except ImportError:
 
 CHIP = sys.platform
 if CHIP == "esp32":
-    CHIP = "c3" if ROLE or "C3" in os.uname().machine else "s3"
+    CHIP = "c3" if ROLE or "C3" in os.uname().machine else "s3" if "S3" in os.uname().machine else "maker"
 TWO_BOARDS = CHIP == "c3"
+SLIDES = CHIP != "maker"              # mecanum wheels go sideways; ordinary tyres only go forward and back, and turn
+FLIPS = CHIP != "maker"               # the servos that raise and lower the phone
 
 # Two signal pins per motor. CyberBrick pins are the ones in Bambu Lab's own bbl/motors.py and bbl/servos.py.
 if TWO_BOARDS:
@@ -33,6 +36,10 @@ elif CHIP == "s3":
     MOTORS = {"fl": (4, 5), "fr": (6, 7), "bl": (15, 16), "br": (17, 18)}
     SERVOS = {0: (8,), 1: (9,)}
     MIN_DUTY, MAX_DUTY = 0.35, 1.0    # only with a motor supply of 6 V or less
+elif CHIP == "maker":                 # nulllab Maker-ESP32, sockets M1 to M4. Its four small switches must be on the motor side, or M3 and M4 stay still
+    MOTORS = {"br": (27, 13), "bl": (4, 2), "fr": (17, 12), "fl": (14, 15)}
+    SERVOS = {}
+    MIN_DUTY, MAX_DUTY = 0.30, 0.70   # as above: 6 V motors on a 7.4 V pack, never above 70%
 else:                                 # Pico 2 W: the numbers are GP numbers
     MOTORS = {"fl": (2, 3), "fr": (4, 5), "bl": (6, 7), "br": (8, 9)}
     SERVOS = {0: (14,), 1: (15,)}

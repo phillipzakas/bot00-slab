@@ -84,6 +84,26 @@ assert wheels["fl"] < .8 * c.MAX_DUTY, "phone up: slower sideways"
 run(m, 1)
 assert not any(wheels.values()), "no word from the controls: stop"
 assert mix(1, 0, 0) == dict.fromkeys(("fl", "fr", "bl", "br"), 1.0)
+
+
+class Tyres:                               # the metal chassis: ordinary tyres, no flip
+    def __getattr__(self, k):
+        return {"SLIDES": False, "FLIPS": False}.get(k, getattr(c, k))
+
+
+m = Motion(Tyres(), wheels.__setitem__, servos.__setitem__)
+servos.clear()
+m.flip(c.AWAKE)
+run(m, 1, lambda: m.drive(0, 1, 0, t))
+assert not any(wheels.values()) and not servos and m.angle == 0 and m.state()["can"] == [], "it cannot slide or flip, so it does neither"
+run(m, 1, lambda: m.drive(0, 0, 1, t))
+assert wheels["fl"] == wheels["bl"] == -wheels["fr"] == -wheels["br"] > 0, "turning right: left wheels forward, right wheels back"
+run(m, 1, lambda: m.drive(1, 1, 0, t))
+assert set(wheels.values()) == {c.MAX_DUTY}, "a sideways wish does not bend its way"
+m.play()
+run(m, 14)
+assert m.show is None and not any(wheels.values())
+m = new()
 m.play()
 seen = run(m, 32)
 assert m.show is None and m.angle == 0 and not any(wheels.values()) and not m.state()["awake"]

@@ -5,6 +5,8 @@
 bot00 is a small robot you can print at home, with a phone for its face, eyes and ears. It moves in any direction, looks up to meet you, and is small enough to hide under a bed.
 In development: tag and hide 'n seek with people and other bot00s, recognizing people by sight or voice, and sharing what each bot00 learns with all of them.
 
+**In development: [bot00 on a metal chassis, without a phone](CHASSIS.md)**, with the wheel program ready for its first drive.
+
 This first prototype tests the body: four mecanum wheels, and a phone that flips up to look around and lies flat to sleep.
 
 Two CyberBrick receiver boards drive it. You steer it from a web page that the robot serves on its own Wi-Fi; it needs no internet and no app. Asleep, the iPhone 17 Pro Max (no case) lies flat on top with its screen up. A gear on each servo turns a
@@ -35,7 +37,7 @@ still catch the wheels: try sideways on a hard floor first.
 | Folder | What it holds |
 |---|---|
 | [hardware](hardware/) | The print files (`.stl`), the Python programs that draw and check them, and the pictures |
-| [firmware](firmware/) | The MicroPython programs for the two chips, their web pages and the installer |
+| [firmware](firmware/) | The MicroPython programs for the chips, their web pages and the installer |
 
 ## Print
 

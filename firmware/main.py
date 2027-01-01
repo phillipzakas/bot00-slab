@@ -1,5 +1,5 @@
-"""bot00 demo: drive four mecanum wheels and flip the phone, from a web page the chip serves on its own Wi-Fi.
-Runs on MicroPython on two CyberBrick receiver boards, or on one Pico 2 W or ESP32-S3. Pins are in demo_config.py; build steps in README.md."""
+"""bot00 demo: drive four wheels and flip the phone, from a web page the chip serves on its own Wi-Fi.
+Runs on MicroPython on two CyberBrick receiver boards, or on one Maker-ESP32, Pico 2 W or ESP32-S3. Pins are in demo_config.py; build steps in README.md."""
 try:
     import asyncio
 except ImportError:                    # older MicroPython
