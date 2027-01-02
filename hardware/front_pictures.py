@@ -15,7 +15,7 @@ up = lambda s: [(g.world(m), c) for m, c in s]
 
 def face():
     f, g_ = g.FI, g
-    r = [(g.board(), "board"), (at(kit.slab(30.4, 36.6, 5, 0, 1.58).rotate([90, 0, 90]), f - 1.6, 0, .3), "glass"), (g.camera(), "black"), (cyl_x(*g.CAM, g.FO - .1, g.FO + .05, 6.4, 40), "steel"), (cyl_x(*g.CAM, g.FO - .1, g.FO + .15, 4.6, 32), "glass"), (g.sensor(), "sensor"), (g.speaker(), "black")]
+    r = [(g.board(), "board"), (at(kit.slab(30.4, 36.6, 5, 0, 1.58).rotate([90, 0, 90]), f - 1.6, 0, .3), "glass"), (g.camera(), "black"), (cyl_x(*g.CAM, g.FO - .1, g.FO + .05, 6.4, 40), "steel"), (cyl_x(*g.CAM, g.FO - .1, g.FO + .15, 4.6, 32), "glass"), (g.sensor(), "sensor")]
     zs = g.TTOP - g.TOF["up"]
     r += [(box(f - 1.6, f + .1, -2.2, 2.2, zs - 2.6, zs + 2.6), "glass")]
     return r + [(kit.slab(8, 13, 3.99, 0, .5).rotate([90, 0, 90]).translate([f - .1, y, 2]), "eye") for y in (-6.8, 6.8)]
@@ -52,6 +52,7 @@ def pack():
 
 tray = lambda: [(at(g.tray(), BX, 0, g.DECK + .05), "red")]
 front = lambda: up([(g.mask(), "red")] + face()) + [(g.bracket(), "red")]
+speaker = lambda: [(g.speaker(), "black"), (kit.slab(17, 26, 8, 0, .4, g.DX - 2.5 - g.SPK[1] / 2, 0).translate([0, 0, g.DECK + 5.1 + g.SPK[2]]), "glass")]
 clamps = lambda: [(at(g.clamp(), g.DX - 32 + 2, e * 30, g.DECK + 5), "orange") for e in (-1, 1)]
 P = lambda *p: kit._bounds(g.world(box(p[0], p[0] + .02, p[1], p[1] + .02, p[2], p[2] + .02)))[0]
 
@@ -63,9 +64,10 @@ def start(scene, az, el, pad=(0, 0, 0, 0), floor=None, title="", sub="", size=(W
 
 
 def p_finished():
-    s = chassis() + tray() + maker() + pack() + front() + clamps()
-    im, v = start(s, 42, 20, (60, 150, 40, 90), 0, "A smaller front, in development", "36 mm wide and 16 mm deep. Drawn from the makers' sizes, without leads and before the low cover")
-    label(im, v, P(g.FO, 3, 26), (700, 190), "Camera"); label(im, v, P(g.FO, 0, -28), (560, 1040), "Distance sensor", sub="VL53L5CX"); label(im, v, (BX + 25, 13, g.DECK + 11), (1230, 190), "Maker-ESP32", sub="wheels and sensors")
+    s = chassis() + tray() + maker() + pack() + front() + speaker() + clamps()
+    im, v = start(s, 42, 20, (60, 150, 40, 90), 0, "A smaller front, in development", "37 mm wide and 16 mm deep. Display, camera and speaker at their measured sizes. Without leads, before the low cover")
+    label(im, v, P(g.FO, 3, 26), (440, 190), "Camera"); label(im, v, P(g.FO, 0, -28), (560, 1040), "Distance sensor", sub="VL53L5CX"); label(im, v, (BX + 25, 13, g.DECK + 11), (1230, 190), "Maker-ESP32", sub="wheels and sensors")
+    label(im, v, (g.DX - 20, 12, g.DECK + 11.7), (700, 190), "Speaker", sub="flat, plays upwards")
     label(im, v, P(g.FO, -10, 8), (40, 300), "LB009", sub="face, eyes, ears, voice")
     return im
 
@@ -74,7 +76,7 @@ def p_front():
     """The front alone, and what sits in it."""
     s = [(at(m, 0, -34), c) for m, c in [(g.mask(), "red")] + face()[:-2] + face()[-2:]] + [(at(m, 0, 34), c) for m, c in face()]
     im, v = start(s, 24, 12, (190, 20, 400, 50), None, "The front, and what sits in it", "Open are only the screen, the camera and the distance sensor")
-    label(im, v, (g.FI, 34, 26), (1215, 200), "Camera", sub="OV2640 on a 75 mm ribbon"); label(im, v, (g.FI, 48, 6), (1265, 560), "LB009", sub="31 x 38 mm"); label(im, v, (g.FI, 42, -27), (1215, 960), "Distance sensor", sub="VL53L5CX, 13 x 18 mm"); label(im, v, (g.FO, -50, -12), (40, 1010), "Closed mask", sub="36 mm wide")
+    label(im, v, (g.FI, 34, 26), (1215, 200), "Camera", sub="OV2640 on a 75 mm ribbon"); label(im, v, (g.FI, 48, 6), (1265, 560), "LB009", sub="31 x 38 mm"); label(im, v, (g.FI, 42, -27), (1215, 960), "Distance sensor", sub="VL53L5CX, 13 x 18 mm"); label(im, v, (g.FO, -50, -12), (40, 1010), "Closed mask", sub="37 mm wide")
     return im
 
 
@@ -82,7 +84,7 @@ def p_bump():
     """Seen from the side: the front over a step 19 mm high."""
     from PIL import Image as I
     step = [(box(g.AXLE + g.TYRE / 2 - 8, 220, -75, 75, 0, 19), "tan")]
-    s = chassis() + front() + clamps()
+    s = chassis() + front() + speaker() + clamps()
     im, v = start(s + step, 90, 2, (60, 60, 60, 40), 0, "Over a 3/4 inch step", "The step is drawn 19 mm high. The closed front passes over it before the wheels climb")
     label(im, v, (150, 75, 10), (1180, 1010), "19 mm step"); label(im, v, (106, 17, 25.8), (560, 1010), "Flat underside", sub="%.0f mm above the floor" % g.LOW)
     return im
@@ -110,7 +112,7 @@ def sheet():
     t = lambda x, y, s, z=3.6, b=400, c="#222": '<text x="%.1f" y="%.1f" font-size="%.1f" font-weight="%d" fill="%s">%s</text>' % (x, y, z, b, c, s)
     hole = lambda x, y, r: '<circle cx="%.2f" cy="%.2f" r="%.2f" fill="none" stroke="#c8102e" stroke-width=".25"/><path d="M%.2f %.2fh3M%.2f %.2fv3" stroke="#c8102e" stroke-width=".15"/>' % (x, y, r, x - 1.5, y, x, y - 1.5)
     o += [t(15, 20, "bot00: check the sizes before you print plastic", 6, 700), t(15, 27, "Print this page at 100% (not “fit to page”). The line below must measure exactly 100 mm."), '<path d="M15 33h100M15 31v4M115 31v4" stroke="#222" stroke-width=".3"/>', t(118, 34.3, "100 mm")]
-    x, y = 15, 50; o += [t(x, y - 3, "LB009, from the front", 4, 700), mm(x, y, 31, 38, 4.5), mm(x + 1.5, y + 1.4, 28, 32.6, 5.5, "#c8102e"), t(x, y + 44, "31 x 38 mm. Red: the lit part of the screen")]
+    x, y = 15, 50; o += [t(x, y - 3, "LB009, from the front", 4, 700), mm(x, y, 30.7, 38.15, 4.5), mm(x + 1.5, y + 1.4, 28, 32.6, 5.5, "#c8102e"), t(x, y + 44, "30.7 x 38.2 mm. Red: the lit part of the screen")]
     x = 110; o += [t(x, y - 3, "Distance sensor", 4, 700), mm(x, y, 17.8, 12.7, 1)] + [hole(x + a, y + 2.5, 1.09) for a in (2.5, 15.3)] + [t(x, y + 19, "17.8 x 12.7 mm (Pololu 3417)")]
     x, y = 15, 112; o += [t(x, y - 3, "Maker-ESP32", 4, 700), mm(x, y, 80, 57, 3), t(x + 84, y + 8, "80 x 57 mm. The tray leaves"), t(x + 84, y + 13, "0.4 mm free on every side.")]
     p = os.path.join(tempfile.mkdtemp(), "sheet.html")

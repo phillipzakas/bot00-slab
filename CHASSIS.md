@@ -1,11 +1,11 @@
 # bot00 on a metal chassis, without a phone
 
 **In development.** The next bot00 drives on a ready-made metal chassis, and a small screen with its own camera, microphone and speaker replaces the phone.
-The wheel program and the board tray are written, drawn and tested on a computer; the first drive on the real chassis is next. The front is a scale drawing, and its print files follow once the real display board has been measured.
+The wheel program and the board tray are written, drawn and tested on a computer; the first drive on the real chassis is next. The front is a scale drawing, and its print files follow once the USB-C power plug has been measured. The display board, camera and speaker are drawn to their measured sizes.
 
 ![The front on the chassis](hardware/chassis/finished.png)
 
-As drawn: about 94 mm tall, to fit under a bed 100 mm up; 146 mm wide and about 215 mm long. The front is one closed, rounded mask, 36 mm wide and 16 mm deep. Open are only the screen, the camera and the distance sensor.
+As drawn: about 94 mm tall, to fit under a bed 100 mm up; 146 mm wide and about 215 mm long. The front is one closed, rounded mask, 37 mm wide and 16 mm deep. Open are only the screen, the camera and the distance sensor. The speaker lies flat on the deck behind the face and plays upwards.
 
 ![The front, and what sits in it](hardware/chassis/front.png)
 
@@ -56,7 +56,7 @@ Battery out. These two steps are all the first drive needs.
 
 ![Step 1](hardware/chassis/step1.png)
 
-**2. Board, pack and switch.** Lay the tray on the deck, right behind the middle, with the board on it: USB and round socket to the back. Two ties go round board, tray and deck; keep them off the small parts. The pack goes in the middle, in front of the board, with its front end at least 26 mm behind the deck's front edge: the front will need that room.
+**2. Board, pack and switch.** Lay the tray on the deck, right behind the middle, with the board on it: USB and round socket to the back. Two ties go round board, tray and deck; keep them off the small parts. The pack goes in the middle, in front of the board, with its front end at least 30 mm behind the deck's front edge: the speaker and the front will need that room.
 
 ![Step 2](hardware/chassis/step2.png)
 
