@@ -73,7 +73,7 @@ try:
     assert s["scan"] == {"on": False, "why": "", "near": None} and "scan" in s["can"] and not pin.get(25), (s, pin)
     ask("/scan?on=1")
     time.sleep(.8)
-    assert ask("/state")["scan"]["near"] == {"m": 1.8, "deg": 19}, ask("/state")
+    assert ask("/state")["scan"]["near"] == {"m": 1.8, "deg": -19}, ask("/state")       # the radar stands on its head in the mask: RADAR_MIRROR
     drive("f=1", .5)
     assert ask("/state")["scan"]["why"] == "moving"
     time.sleep(2.5)

@@ -6,7 +6,7 @@ import kit
 
 np.seterr(all='ignore')          # some Macs report false division warnings in numpy
 INK, PAPER = (28, 27, 26), (244, 239, 230)
-COL = dict(red=(155, 28, 46), black=(52, 50, 49), tyre=(40, 39, 38), metal=(70, 67, 64), brass=(190, 150, 70), steel=(176, 178, 182), blue=(36, 99, 201), navy=(31, 61, 110), gold=(214, 170, 80),
+COL = dict(tan=(206, 186, 150), red=(155, 28, 46), black=(52, 50, 49), tyre=(40, 39, 38), metal=(70, 67, 64), brass=(190, 150, 70), steel=(176, 178, 182), blue=(36, 99, 201), navy=(31, 61, 110), gold=(214, 170, 80),
            board=(44, 46, 52), glass=(24, 25, 28), grey=(126, 124, 121), white=(236, 232, 224), bone=(238, 232, 215), orange=(217, 115, 26), green=(47, 122, 75), hub=(58, 56, 54), sensor=(43, 95, 158), eye=(255, 240, 214))
 
 

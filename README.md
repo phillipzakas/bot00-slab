@@ -5,7 +5,7 @@
 bot00 is a small robot you can print at home, with a phone for its face, eyes and ears. It moves in any direction, looks up to meet you, and is small enough to hide under a bed.
 In development: tag and hide 'n seek with people and other bot00s, recognizing people by sight or voice, and sharing what each bot00 learns with all of them.
 
-**In development: [bot00 on a metal chassis, without a phone](CHASSIS.md)**, with the wheel program ready for its first drive.
+**In development: [bot00 on a metal chassis, without a phone](CHASSIS.md)**, with a closed front for its face and sensors, a build guide, and the wheel program ready for its first drive.
 
 This first prototype tests the body: four mecanum wheels, and a phone that flips up to look around and lies flat to sleep.
 
