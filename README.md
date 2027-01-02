@@ -5,7 +5,7 @@
 bot00 is a small robot you can print at home, with a phone for its face, eyes and ears. It moves in any direction, looks up to meet you, and is small enough to hide under a bed.
 In development: tag and hide 'n seek with people and other bot00s, recognizing people by sight or voice, and sharing what each bot00 learns with all of them.
 
-**In development: [bot00 on a metal chassis, without a phone](CHASSIS.md)**, with a closed front for its face and sensors, a build guide, and the wheel program ready for its first drive.
+**In development: [bot00 on a metal chassis, without a phone](CHASSIS.md)**, with a small closed front for its face, a build guide for the first drive, and the wheel program ready for it.
 
 This first prototype tests the body: four mecanum wheels, and a phone that flips up to look around and lies flat to sleep.
 
@@ -200,7 +200,7 @@ All covers come off again. **Print them only after the bare frame drives and fli
 **The brain at the wheel.** With a `firmware/brain_settings.py` (made by `./brain-settings.py your.brain.address`) the right board also joins your Wi-Fi (2.4 GHz; on an iPhone's hotspot switch on Maximize Compatibility) and dials out to [bot00's brain](https://github.com/phillipzakas/bot00-brain), which then drives the wheels and the flip. Without that file nothing changes. The robot looks for that Wi-Fi only while it lies flat, about every 30 seconds.
 
 Change pins, Wi-Fi name and speeds in `firmware/demo_config.py`; one Pico 2 W or ESP32-S3 with two DRV8833 boards also
-works, with the pins listed there. To change a part, install the drawing tools with `pip install -r requirements.txt` and go to the `hardware` folder. Change sizes at the top of `gen_gears.py` (flip, cradle, hood), `gen_front.py` (front and tray for the metal chassis), `gen_slab.py` (frame)
+works, with the pins listed there. To change a part, install the drawing tools with `pip install -r requirements.txt` and go to the `hardware` folder. Change sizes at the top of `gen_gears.py` (flip, cradle, hood), `gen_front.py` (tray and draft front for the metal chassis), `gen_slab.py` (frame)
 or `gen_covers.py` (lower body) and run it again: it re-checks that nothing touches, all through the flip. `--release` then saves each changed part under its next revision number; correct the file names in this guide too.
 
 ## License

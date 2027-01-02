@@ -46,13 +46,5 @@
  "chassis_4_board_tray": {
   "revision": 1,
   "sha256": "c30badb8030d18d4a9012c40aa8cd4fb753f08d5e268ea235da5d197c8eb9196"
- },
- "chassis_1_front_mask": {
-  "revision": 1,
-  "sha256": "8083ecb6a66e0534a1923ed8bb05367ad60977e1e5aa5738c35dd462e09ebeeb"
- },
- "chassis_2_front_bracket": {
-  "revision": 1,
-  "sha256": "f7d0d5d5c6beb98795c4051a3b0e098de21e69d75551cec6a5e4ed083ec6edb4"
  }
 }

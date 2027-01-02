@@ -72,6 +72,9 @@ if len(sys.argv) > 1:                                   # one pretend board
         os.uname = lambda: types.SimpleNamespace(machine="Generic ESP32 module with ESP32")
     import demo_config
     os.uname = uname
+    if role == "maker":
+        print(json.dumps([time.time(), "standard", demo_config.RADAR]), flush=True)
+        demo_config.RADAR, demo_config.BUZZER = demo_config.RADAR_PINS      # set aside in this version, but still tested
     sys.platform = real
     import link
     link.LEADER = "127.0.0.1"

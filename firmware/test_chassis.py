@@ -56,7 +56,7 @@ try:
     print("  ok  forward, turn right; sideways does nothing; never above 70%")
     ask("/flip?a=76")
     time.sleep(.3)
-    assert ask("/state")["angle"] == 0 and set(pin) - {"uart"} <= {n for m in (M1, M2, M3, M4) for n in m}, pin
+    assert ask("/state")["angle"] == 0 and set(pin) - {"uart", "standard"} <= {n for m in (M1, M2, M3, M4) for n in m}, pin
     print("  ok  a flip order moves nothing and touches no other pin")
     for k, m in (("br", M1), ("bl", M2), ("fr", M3), ("fl", M4)):
         ask("/wheel?k=%s&v=.5" % k)
@@ -65,6 +65,7 @@ try:
         ask("/stop")
         time.sleep(.05)
     print("  ok  each wheel sits on its own socket")
+    assert pin["standard"] is None, "the radar is set aside: PERSON_RADAR"
     assert pin["uart"] == [26, 33] and ask("/state")["scan"] is None, "no radar plugged in: no scan"
 
     person(600, 1700)
@@ -73,7 +74,7 @@ try:
     assert s["scan"] == {"on": False, "why": "", "near": None} and "scan" in s["can"] and not pin.get(25), (s, pin)
     ask("/scan?on=1")
     time.sleep(.8)
-    assert ask("/state")["scan"]["near"] == {"m": 1.8, "deg": -19}, ask("/state")       # the radar stands on its head in the mask: RADAR_MIRROR
+    assert ask("/state")["scan"]["near"] == {"m": 1.8, "deg": -19}, ask("/state")       # mounted on its head: RADAR_MIRROR
     drive("f=1", .5)
     assert ask("/state")["scan"]["why"] == "moving"
     time.sleep(2.5)
@@ -84,7 +85,7 @@ try:
     ask("/scan?on=0")
     time.sleep(.5)
     assert buzz and not pin.get(25)
-    print("  ok  the radar: off until asked, finds a person at 1.8 m to the right, waits while driving, %d pings on the buzzer" % len(buzz))
+    print("  ok  the radar, set aside for now: off until asked, finds a person at 1.8 m to the right, waits while driving, %d pings on the buzzer" % len(buzz))
     drive("f=1", .5)
     time.sleep(1.0)
     assert not any(v for n, v in pin.items() if n != "uart"), pin

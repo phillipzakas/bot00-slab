@@ -45,11 +45,14 @@ else:                                 # Pico 2 W: the numbers are GP numbers
     SERVOS = {0: (14,), 1: (15,)}
     MIN_DUTY, MAX_DUTY = 0.35, 1.0
 
-# The person radar HLK-LD2450, only on the Maker-ESP32: its three wires fit one servo socket. Its Tx goes to the first pin, 26. The second
+# The person radar HLK-LD2450 is set aside for a later version: False leaves it, its button and its two sockets alone.
+# It works only on the Maker-ESP32: its three wires fit one servo socket. Its Tx goes to the first pin, 26. The second
 # pin is never wired, but must be named, or the chip would take a motor's. The pings also come from a passive buzzer on BUZZER, if there is one.
-RADAR, BUZZER = ((26, 33), 25) if CHIP == "maker" else (None, None)
+PERSON_RADAR = False
+RADAR_PINS = (26, 33), 25
+RADAR, BUZZER = RADAR_PINS if PERSON_RADAR and CHIP == "maker" else (None, None)
 RADAR_NEAR = 5000                     # millimetres: a person closer than this gets the other ping. The radar's own limit is 6000
-RADAR_MIRROR = True                   # The mask holds it with its plug end down. Change this if left and right come out swapped
+RADAR_MIRROR = True                   # True: mounted with its plug end down. Change this if left and right come out swapped
 
 LEADS = not TWO_BOARDS or ROLE not in ("back", "left")
 PARTNER = {"front": "back", "back": "front", "right": "left", "left": "right"}.get(ROLE or "front") if TWO_BOARDS else None
