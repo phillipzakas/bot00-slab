@@ -2,7 +2,7 @@
 """The metal chassis of bot00: the tray for the Maker-ESP32, ready to print, and a DRAFT of the front for the LB009 display board.
 The draft is there to show size and shape. It is not saved as a print file until the real board, camera and plug have been measured.
 Open in front: only the screen, the camera and the distance sensor.
-Three kinds of sizes: from the makers' papers (marked P), read off photos (marked ~), and guesses (marked ?).
+Four kinds of sizes: from the makers' papers (marked P), measured with a caliper (M), read off photos (~), and guesses (?).
 Run: python gen_front.py [--release]"""
 import math, os, sys
 import numpy as np
@@ -20,12 +20,14 @@ HOLE = (30.0, 30.0)                               # ~ the front spacers' holes: 
 LEAN, LOW = 15.0, 25.8                            # leans back; its flat underside above the floor
 LB = dict(w=31.0, h=38.0, t=3.2, usb=3.3)         # P: 31 x 38; ? display and board together, and how far the USB-C socket stands off its back
 LIT = (14.0, -15.0, 17.6)                         # ~ the lit part of the screen: half its width, bottom, top
-CAM, CS = (0.0, 26.0), 8.5                        # ? the camera above the board, and the size of its square body
+CAM = (0.0, 25.2)                                 # the camera's middle, above the board
+OV = dict(sq=8.5, d=10.13, l=10.0, foot=3.0, ribbon=75.0)        # M: OV2640: square foot, lens, length, ribbon; ? how much of the length is the foot
+SOCKET = -5.0                                     # ~ where the ribbon leaves its socket on the board's back
 TOF = dict(w=17.8, h=12.7, t=1.02, up=5.1, tall=1.6)      # P: Pololu 3417 on its side; its sensor sits 5.1 below the upper edge
 SPK = (30.0, 20.0, 5.0)                           # ? the loudspeaker
 ESP = (80.0, 57.0)                                # P: Maker-ESP32
 W, FI, FO = 1.6, 11.0, 12.6                       # walls; the front wall from ... to
-IN = (-16.6, 16.6, -35.5, 31.5)                   # the room inside: right, left, bottom, top
+IN = (-16.6, 16.6, -35.5, 32.3)                   # the room inside: right, left, bottom, top
 LID, RW = 3.5, 17.0                               # the back wall; half the width of the bracket's foot
 TTOP = -21.5                                      # the distance sensor's upper edge
 TILT = 10.0                                       # it looks this much lower than the screen
@@ -82,8 +84,8 @@ def mask():
     m = loft([(0, ring(0, W))] + [(x, ring(x, W - pull(x), pull(x))) for x in np.linspace(FO - EDGE, FO, 21)])
     m -= loft([(x, ring(x)) for x in (-1, FI)])
     y, z0, z1 = LIT; y, z0, z1 = y + .5, z0 - .5, z1 + .5
-    m -= frustum(FI - .5, (-y, y, z0, z1), FO + .01, (-y - 1, y + 1, z0 - 1, z1 + 1))
-    m -= hull([tuple(v) for c in (cyl_x(*CAM, FI - .5, FI, 7.0, 48), cyl_x(*CAM, FO, FO + .01, 9.6, 48)) for v in kit.to_trimesh(c).vertices])
+    m -= frustum(FI - .5, (-y, y, z0, z1), FO + .01, (-y - 1, y + 1, z0 - 1, z1 + .2))
+    m -= cyl_x(*CAM, FI - .5, FO + 1, OV["d"] + .5, 72)                                          # the lens fills this opening, flush with the face
     zs = TTOP - TOF["up"]
     return m - frustum(FI - .01, (-2.1, 2.1, zs - 4.6, zs + 2.9), FO + .01, (-3.0, 3.0, zs - 6.3, zs + 3.6), 1.3)
 
@@ -137,7 +139,14 @@ def board():
 
 
 def camera():
-    return box(FI - 5.5, FI - .5, -CS / 2, CS / 2, CAM[1] - CS / 2, CAM[1] + CS / 2)
+    b, h = FO - OV["l"], OV["sq"] / 2
+    return box(b, b + OV["foot"], -h, h, CAM[1] - h, CAM[1] + h) + cyl_x(*CAM, b + OV["foot"] - .01, FO, OV["d"], 72)
+
+
+def ribbon():
+    """Up the board's back, over behind the camera, down into its foot: the room it needs, and the length that is left over."""
+    back, top = FO - OV["l"], CAM[1] + OV["sq"] / 2
+    return box(back - 2.2, back - .1, -4.5, 4.5, SOCKET, top + 1.5), OV["ribbon"] - (top + 1.5 - SOCKET) - 4.0
 
 
 def sensor():
@@ -194,12 +203,15 @@ def check():
         v = (a ^ b).volume()
         if v > most:
             ok = False; lo, hi = kit._bounds(a ^ b); print("  HIT %s: %.2f mm3 at %s %s" % (what, v, lo.round(1), hi.round(1)))
-    D, Wh = chassis(); dev = {"board": board(), "camera": camera(), "sensor": sensor(), "speaker": speaker()}
+    D, Wh = chassis(); dev = {"board": board(), "camera": camera(), "sensor": sensor(), "speaker": speaker(), "ribbon": ribbon()[0]}
     for n, m in dev.items():
         none(n + " / mask", m, M); none(n + " / bracket", world(m), B)
     for n, m in {"deck": D, **Wh}.items():
         none("bracket / " + n, B, m); none("mask / " + n, world(M), m); none("speaker / " + n, world(dev["speaker"]), m)
-    none("mask / bracket", world(M), B, .1)
+    none("mask / bracket", world(M), B, .1); none("camera / board", dev["camera"], dev["board"]); none("ribbon / board", dev["ribbon"], dev["board"]); none("ribbon / camera", dev["ribbon"], dev["camera"])
+    cut = lambda z: (M ^ box(FO - .3, FO - .1, -.1, .1, *z)).volume() / .04
+    print("  bridge between screen and camera %.1f mm, rim above the camera %.1f mm, ribbon left over %.0f mm" % (cut((17, CAM[1])), cut((CAM[1], 40)), ribbon()[1]))
+    ok &= min(cut((17, CAM[1])), cut((CAM[1], 40))) > 1.2 and ribbon()[1] > 0
     lo, hi = kit._bounds(world(M) + B); lm, hm = kit._bounds(M)
     print("draft front: %.1f mm wide, %.1f deep, top %.1f, bottom %.1f above the floor, %.1f ahead of the deck" % (hm[1] - lm[1], FO + LID, hi[2], lo[2], hi[0] - DX))
     for h in (12.7, 19.0):

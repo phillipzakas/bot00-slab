@@ -15,7 +15,7 @@ up = lambda s: [(g.world(m), c) for m, c in s]
 
 def face():
     f, g_ = g.FI, g
-    r = [(g.board(), "board"), (at(kit.slab(30.4, 36.6, 5, 0, 1.58).rotate([90, 0, 90]), f - 1.6, 0, .3), "glass"), (g.camera(), "black"), (cyl_x(*g.CAM, f - .5, f + .1, 6.4, 40), "steel"), (cyl_x(*g.CAM, f - .2, f + .3, 4.2, 32), "glass"), (g.sensor(), "sensor"), (g.speaker(), "black")]
+    r = [(g.board(), "board"), (at(kit.slab(30.4, 36.6, 5, 0, 1.58).rotate([90, 0, 90]), f - 1.6, 0, .3), "glass"), (g.camera(), "black"), (cyl_x(*g.CAM, g.FO - .1, g.FO + .05, 6.4, 40), "steel"), (cyl_x(*g.CAM, g.FO - .1, g.FO + .15, 4.6, 32), "glass"), (g.sensor(), "sensor"), (g.speaker(), "black")]
     zs = g.TTOP - g.TOF["up"]
     r += [(box(f - 1.6, f + .1, -2.2, 2.2, zs - 2.6, zs + 2.6), "glass")]
     return r + [(kit.slab(8, 13, 3.99, 0, .5).rotate([90, 0, 90]).translate([f - .1, y, 2]), "eye") for y in (-6.8, 6.8)]
@@ -74,7 +74,7 @@ def p_front():
     """The front alone, and what sits in it."""
     s = [(at(m, 0, -34), c) for m, c in [(g.mask(), "red")] + face()[:-2] + face()[-2:]] + [(at(m, 0, 34), c) for m, c in face()]
     im, v = start(s, 24, 12, (190, 20, 400, 50), None, "The front, and what sits in it", "Open are only the screen, the camera and the distance sensor")
-    label(im, v, (g.FI, 34, 26), (1215, 200), "Camera", sub="OV2640 on a long ribbon"); label(im, v, (g.FI, 48, 6), (1265, 560), "LB009", sub="31 x 38 mm"); label(im, v, (g.FI, 42, -27), (1215, 960), "Distance sensor", sub="VL53L5CX, 13 x 18 mm"); label(im, v, (g.FO, -50, -12), (40, 1010), "Closed mask", sub="36 mm wide")
+    label(im, v, (g.FI, 34, 26), (1215, 200), "Camera", sub="OV2640 on a 75 mm ribbon"); label(im, v, (g.FI, 48, 6), (1265, 560), "LB009", sub="31 x 38 mm"); label(im, v, (g.FI, 42, -27), (1215, 960), "Distance sensor", sub="VL53L5CX, 13 x 18 mm"); label(im, v, (g.FO, -50, -12), (40, 1010), "Closed mask", sub="36 mm wide")
     return im
 
 

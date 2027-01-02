@@ -5,7 +5,7 @@ The wheel program and the board tray are written, drawn and tested on a computer
 
 ![The front on the chassis](hardware/chassis/finished.png)
 
-As drawn: about 93 mm tall, to fit under a bed 100 mm up; 146 mm wide and about 215 mm long. The front is one closed, rounded mask, 36 mm wide and 16 mm deep. Open are only the screen, the camera and the distance sensor.
+As drawn: about 94 mm tall, to fit under a bed 100 mm up; 146 mm wide and about 215 mm long. The front is one closed, rounded mask, 36 mm wide and 16 mm deep. Open are only the screen, the camera and the distance sensor.
 
 ![The front, and what sits in it](hardware/chassis/front.png)
 
@@ -22,7 +22,7 @@ Its flat underside is 26 mm above the floor, so it passes over carpet edges and 
 | Hiwonder 4WD Chassis Car Kit | Lower metal deck, 4 geared motors, 4 wheels with ordinary tyres | [Hiwonder](https://hiwonder.com/products/4wd-chassis-car-kit) |
 | Maker-ESP32 by nulllab | Wheels and sensors: one board with four motor drivers | [maker's page](https://github.com/nulllaborg/maker-esp32) |
 | LAFVIN LB009: ESP32-S3 with a 1.69 inch screen, microphone and speaker | Face, eyes, ears and voice. In development | [LAFVIN](https://lafvintech.com/products/lafvin-esp32-s3-1-69-inch-development-board-1-69-inch-lcd-display-support-ai-vision-and-speech), with [its manual](https://lafvinesp32-s3-169lcd2.readthedocs.io/en/latest/about_this_kit.html) and [example code](https://github.com/lafvintech/LAFVIN-ESP32S3-1.69-LCD) |
-| OV2640 camera on a long ribbon | Looks forward above the screen; the LB009's own camera sits on its back. An OV2640 already works on the LB009 | any electronics shop |
+| OV2640 camera on a 75 mm ribbon, lens about 10 mm across | Looks forward above the screen; the LB009's own camera sits on its back. An OV2640 already works on the LB009 | any electronics shop |
 | USB-C lead | 5 V from the Maker-ESP32 to the LB009 | any electronics shop |
 | VL53L5CX distance sensor | Obstacles ahead. In development | [Pololu 3417](https://www.pololu.com/product/3417), 13 x 18 mm. Larger boards do not fit under the screen |
 | VL53L1X distance sensor | "Am I under something?" Goes into the low cover, later | [Adafruit 3967](https://www.adafruit.com/products/3967) |
