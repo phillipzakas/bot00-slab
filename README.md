@@ -200,7 +200,7 @@ All covers come off again. **Print them only after the bare frame drives and fli
 **The brain at the wheel.** With a `firmware/brain_settings.py` (made by `./brain-settings.py your.brain.address`) the right board also joins your Wi-Fi (2.4 GHz; on an iPhone's hotspot switch on Maximize Compatibility) and dials out to [bot00's brain](https://github.com/phillipzakas/bot00-brain), which then drives the wheels and the flip. Without that file nothing changes. The robot looks for that Wi-Fi only while it lies flat, about every 30 seconds.
 
 Change pins, Wi-Fi name and speeds in `firmware/demo_config.py`; one Pico 2 W or ESP32-S3 with two DRV8833 boards also
-works, with the pins listed there. To change a part, install the drawing tools with `pip install -r requirements.txt` and go to the `hardware` folder. Change sizes at the top of `gen_gears.py` (flip, cradle, hood), `gen_slab.py` (frame)
+works, with the pins listed there. To change a part, install the drawing tools with `pip install -r requirements.txt` and go to the `hardware` folder. Change sizes at the top of `gen_gears.py` (flip, cradle, hood), `gen_front.py` (front and tray for the metal chassis), `gen_slab.py` (frame)
 or `gen_covers.py` (lower body) and run it again: it re-checks that nothing touches, all through the flip. `--release` then saves each changed part under its next revision number; correct the file names in this guide too.
 
 ## License

@@ -42,5 +42,21 @@
  "cover_5_middle_panel": {
   "revision": 1,
   "sha256": "ac2c40b97d3dd3f8aac7d389620f31442b8f649128489d50f02c4703d03f346f"
+ },
+ "chassis_1_face_plate": {
+  "revision": 1,
+  "sha256": "16ee625d57ca145ff04557ba05c3b0739df3b6d075480f346f9907c33b50a4e3"
+ },
+ "chassis_2_deck_bracket": {
+  "revision": 1,
+  "sha256": "1575b9f38b4124081e816a5696165e541c7c25b77527c2b99e88b5e94b917999"
+ },
+ "chassis_3_sensor_bridge": {
+  "revision": 1,
+  "sha256": "cee5228f2331b05c2b753be30ff3942302772b8205d98f6a83c5acd91e3c0a9c"
+ },
+ "chassis_4_board_tray": {
+  "revision": 1,
+  "sha256": "c30badb8030d18d4a9012c40aa8cd4fb753f08d5e268ea235da5d197c8eb9196"
  }
 }
